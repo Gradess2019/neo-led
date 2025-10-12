@@ -1,31 +1,34 @@
 #include <Arduino.h>
+#include "NeoLoop.h"
 
-// Default Arduino program
-// Blink the built-in LED
+// Create NeoLoop component
+NeoLoop neoLoop;
 
 void setup() {
-  // Initialize digital pin 8 as an output
-  pinMode(8, OUTPUT);
-  
   // Initialize serial communication
   Serial.begin(115200);
-  Serial.println("Arduino program started!");
-  Serial.print("8 pin: ");
-  Serial.println(8);
+  Serial.println("NeoLED Basic Demo");
+  
+  // Initialize the NeoLoop
+  neoLoop.begin();
+  
+  Serial.println("NeoLoop initialized!");
 }
 
 void loop() {
-  // Turn the LED on
-  digitalWrite(8, HIGH);
-  Serial.print("LED ON (pin ");
-  Serial.print(8);
-  Serial.println(")");
-  delay(1000);
+  // Update the NeoLoop (calculates delta time)
+  neoLoop.update();
   
-  // Turn the LED off
-  digitalWrite(8, LOW);
-  Serial.print("LED OFF (pin ");
-  Serial.print(8);
-  Serial.println(")");
-  delay(1000);
+  // Print FPS every 5 seconds
+  static unsigned long lastPrint = 0;
+  if (millis() - lastPrint > 5000) {
+    Serial.print("FPS: ");
+    Serial.println(neoLoop.getFPS());
+    Serial.print("Delta Time: ");
+    Serial.println(neoLoop.getDeltaTime());
+    lastPrint = millis();
+  }
+  
+  // Small delay to prevent overwhelming the system
+  delay(30);
 }
