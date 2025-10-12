@@ -1,3 +1,28 @@
 .pio
 .vscode
 .idea
+.dummy
+
+# PlatformIO build artifacts
+.pioenvs/
+.piolibdeps/
+.pio/build/
+
+# SDK configuration files
+sdkconfig*
+sdkconfig.defaults
+
+# Managed components
+managed_components
+
+# IDE files
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Arduino IDE
+*.ino.bak
