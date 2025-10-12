@@ -1,0 +1,15 @@
+{
+  "name": "BMI160 Module",
+  "version": "1.0.0",
+  "description": "BMI160 Module for Arduino",
+  "keywords": ["board", "bmi", "bmi160", "sensor", "imu", "accelerometer", "gyroscope"],
+  "authors": [
+    {
+      "name": "Gradess",
+      "email": "gradessgames@gmail.com"
+    }
+  ],
+  "license": "MIT",
+  "frameworks": ["arduino"],
+  "platforms": ["uno", "espressif32"]
+}
