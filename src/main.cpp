@@ -33,12 +33,12 @@ void setup() {
     
     // Set colors for the animation using JSON
     JsonDocument doc;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::RED] = 255;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::GREEN] = 0;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::BLUE] = 0;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::RED] = 0;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::GREEN] = 0;
-    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::BLUE] = 255;
+    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
+    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
+    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
+    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
+    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 0;
+    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 255;
     controller.setAnimationData(doc);
     
     // Set playrate and start the animation

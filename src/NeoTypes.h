@@ -6,16 +6,18 @@ enum class AnimationType {
     ColorTransitionAnimation
 };
 
-namespace AnimationJsonKeys {
-    namespace ColorKeys {
+namespace JsonKeys {
+    namespace Color {
         static constexpr auto RED = "r";
         static constexpr auto GREEN = "g";
         static constexpr auto BLUE = "b";
     }
     
-    namespace ColorTransitionAnimation {
-        static constexpr auto START_COLOR = "startColor";
-        static constexpr auto END_COLOR = "endColor";
+    namespace Animation {
+        namespace ColorTransition {
+            static constexpr auto START_COLOR = "startColor";
+            static constexpr auto END_COLOR = "endColor";
+        }
     }
 }
 

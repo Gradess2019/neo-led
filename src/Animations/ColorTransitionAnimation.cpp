@@ -53,26 +53,26 @@ void ColorTransitionAnimation::finish(Adafruit_NeoPixel& strip) {
 
 void ColorTransitionAnimation::setData(JsonDocument& data) {
     // Parse JSON data for ColorTransitionAnimation
-    if (data.containsKey(AnimationJsonKeys::ColorTransitionAnimation::START_COLOR)) {
-        JsonObject startColorObj = data[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR];
-        if (startColorObj.containsKey(AnimationJsonKeys::ColorKeys::RED) && 
-            startColorObj.containsKey(AnimationJsonKeys::ColorKeys::GREEN) && 
-            startColorObj.containsKey(AnimationJsonKeys::ColorKeys::BLUE)) {
-            uint8_t r = startColorObj[AnimationJsonKeys::ColorKeys::RED];
-            uint8_t g = startColorObj[AnimationJsonKeys::ColorKeys::GREEN];
-            uint8_t b = startColorObj[AnimationJsonKeys::ColorKeys::BLUE];
+    if (data.containsKey(JsonKeys::Animation::ColorTransition::START_COLOR)) {
+        JsonObject startColorObj = data[JsonKeys::Animation::ColorTransition::START_COLOR];
+        if (startColorObj.containsKey(JsonKeys::Color::RED) && 
+            startColorObj.containsKey(JsonKeys::Color::GREEN) && 
+            startColorObj.containsKey(JsonKeys::Color::BLUE)) {
+            uint8_t r = startColorObj[JsonKeys::Color::RED];
+            uint8_t g = startColorObj[JsonKeys::Color::GREEN];
+            uint8_t b = startColorObj[JsonKeys::Color::BLUE];
             startColor = Adafruit_NeoPixel::Color(r, g, b);
         }
     }
     
-    if (data.containsKey(AnimationJsonKeys::ColorTransitionAnimation::END_COLOR)) {
-        JsonObject endColorObj = data[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR];
-        if (endColorObj.containsKey(AnimationJsonKeys::ColorKeys::RED) && 
-            endColorObj.containsKey(AnimationJsonKeys::ColorKeys::GREEN) && 
-            endColorObj.containsKey(AnimationJsonKeys::ColorKeys::BLUE)) {
-            uint8_t r = endColorObj[AnimationJsonKeys::ColorKeys::RED];
-            uint8_t g = endColorObj[AnimationJsonKeys::ColorKeys::GREEN];
-            uint8_t b = endColorObj[AnimationJsonKeys::ColorKeys::BLUE];
+    if (data.containsKey(JsonKeys::Animation::ColorTransition::END_COLOR)) {
+        JsonObject endColorObj = data[JsonKeys::Animation::ColorTransition::END_COLOR];
+        if (endColorObj.containsKey(JsonKeys::Color::RED) && 
+            endColorObj.containsKey(JsonKeys::Color::GREEN) && 
+            endColorObj.containsKey(JsonKeys::Color::BLUE)) {
+            uint8_t r = endColorObj[JsonKeys::Color::RED];
+            uint8_t g = endColorObj[JsonKeys::Color::GREEN];
+            uint8_t b = endColorObj[JsonKeys::Color::BLUE];
             endColor = Adafruit_NeoPixel::Color(r, g, b);
         }
     }
