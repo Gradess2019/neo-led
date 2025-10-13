@@ -26,20 +26,46 @@ void WaveAnimation::update(Adafruit_NeoPixel& strip, float currentTime) {
     if (progress < 0.0f) progress = 0.0f;
     if (progress > 1.0f) progress = 1.0f;
 
-    // Clear all pixels first
-    strip.clear();
-
     int totalPixels = strip.numPixels();
     
-    // Calculate which pixel should be lit based on progress
-    int currentPixel = (int)(progress * (totalPixels + waveLength));
+    // Create virtual pixel count with padding on both sides
+    int virtualPixelCount = totalPixels + waveLength * 2;
     
-    // Light up the wave - only the last 'waveLength' pixels should be lit
-    for (int i = 0; i < waveLength; i++) {
-        int pixelIndex = currentPixel - i;
-        if (pixelIndex >= 0 && pixelIndex < totalPixels) {
-            strip.setPixelColor(pixelIndex, waveColor);
+    // Calculate the wave position (can be fractional for smooth transitions)
+    float wavePosition = progress * (virtualPixelCount - 1);
+    
+    // Extract RGB components from wave color
+    uint8_t waveR = (waveColor >> 16) & 0xFF;
+    uint8_t waveG = (waveColor >> 8) & 0xFF;
+    uint8_t waveB = waveColor & 0xFF;
+    
+    // Process each pixel
+    for (int i = 0; i < totalPixels; i++) {
+        // Virtual position includes padding offset
+        float virtualPixelPos = i + waveLength;
+        
+        // Calculate distance from wave center
+        float distance = abs(virtualPixelPos - wavePosition);
+        
+        // Calculate brightness based on distance from wave center
+        float brightness = 0.0f;
+        
+        // Calculate brightness with smooth falloff from center
+        if (distance < waveLength) {
+            // Smooth gradient from center outward
+            float t = 1.0f - (distance / waveLength);
+            
+            // Apply ease-in-out curve (smoothstep)
+            brightness = t * t * (3.0f - 2.0f * t);
         }
+        
+        // Apply brightness to color components
+        uint8_t r = (uint8_t)(waveR * brightness);
+        uint8_t g = (uint8_t)(waveG * brightness);
+        uint8_t b = (uint8_t)(waveB * brightness);
+        
+        // Set pixel color
+        strip.setPixelColor(i, strip.Color(r, g, b));
     }
 }
 

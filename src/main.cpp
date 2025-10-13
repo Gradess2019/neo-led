@@ -36,12 +36,13 @@ void setup() {
     doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
     doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
     doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
-    doc[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length of 2 pixels
+    doc[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     controller.setAnimationData(doc);
     
     // Set playrate and start the animation
-    controller.setPlayRate(0.5f);  // Normal speed
+    controller.setPlayRate(0.5f);
     controller.setLoop(true);
+    controller.setReverse(false);
     controller.play();
     
     Serial.println("Wave animation started!");
