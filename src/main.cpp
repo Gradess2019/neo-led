@@ -16,11 +16,11 @@ void setup() {
     delay(2000); // Give time for serial to initialize
     Serial.println("NeoLED Test Program");
     
-    // Initialize NeoLoop
-    neoLoop.begin();
+    // Register controller with NeoLoop
+    neoLoop.registerController(&controller);
     
-    // Initialize NeoController
-    controller.begin();
+    // Initialize NeoLoop (will also initialize registered controllers)
+    neoLoop.begin();
     
     Serial.println("NeoController initialized!");
     Serial.print("Pin: ");
@@ -51,11 +51,8 @@ void setup() {
 }
 
 void loop() {
-    // Update NeoLoop for delta time calculation
+    // Update NeoLoop (automatically updates all registered controllers)
     neoLoop.update();
-    
-    // Update NeoController with delta time
-    controller.update(neoLoop.getDeltaTime());
     
     // Print status every 2 seconds
     static unsigned long lastLog = 0;

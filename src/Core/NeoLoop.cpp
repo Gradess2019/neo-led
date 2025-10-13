@@ -1,9 +1,16 @@
 #include "NeoLoop.h"
+#include "NeoController.h"
 
 NeoLoop::NeoLoop() {
     lastUpdateTime = 0;
     deltaTime = 0.0f;
     isInitialized = false;
+    controllerCount = 0;
+    
+    // Initialize controller array
+    for (int i = 0; i < MAX_CONTROLLERS; i++) {
+        controllers[i] = nullptr;
+    }
 }
 
 NeoLoop::~NeoLoop() {
@@ -13,6 +20,13 @@ NeoLoop::~NeoLoop() {
 void NeoLoop::begin() {
     isInitialized = true;
     lastUpdateTime = millis();
+    
+    // Initialize all already registered controllers
+    for (int i = 0; i < controllerCount; i++) {
+        if (controllers[i] != nullptr) {
+            controllers[i]->begin();
+        }
+    }
 }
 
 void NeoLoop::update() {
@@ -30,6 +44,42 @@ void NeoLoop::update() {
     }
     
     lastUpdateTime = currentTime;
+    
+    // Update all registered controllers
+    for (int i = 0; i < controllerCount; i++) {
+        if (controllers[i] != nullptr) {
+            controllers[i]->update(deltaTime);
+        }
+    }
+}
+
+void NeoLoop::registerController(NeoController* controller) {
+    if (controllerCount < MAX_CONTROLLERS && controller != nullptr) {
+        controllers[controllerCount] = controller;
+        controllerCount++;
+        
+        // If NeoLoop is already initialized, initialize the controller too
+        if (isInitialized) {
+            controller->begin();
+        }
+    }
+}
+
+void NeoLoop::unregisterController(NeoController* controller) {
+    for (int i = 0; i < controllerCount; i++) {
+        if (controllers[i] == controller) {
+            // Stop the controller before removing it
+            controller->stop();
+            
+            // Shift remaining controllers down
+            for (int j = i; j < controllerCount - 1; j++) {
+                controllers[j] = controllers[j + 1];
+            }
+            controllerCount--;
+            controllers[controllerCount] = nullptr;
+            break;
+        }
+    }
 }
 
 float NeoLoop::getFPS() const {
