@@ -1,4 +1,5 @@
 #include "ColorTransitionAnimation.h"
+#include "NeoTypes.h"
 
 ColorTransitionAnimation::ColorTransitionAnimation() 
     : BaseAnimation(1.0f), startColor(0), endColor(0) {
@@ -40,5 +41,39 @@ void ColorTransitionAnimation::update(Adafruit_NeoPixel& strip, float currentTim
     // Set all LEDs to the current color
     for (int i = 0; i < strip.numPixels(); i++) {
         strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
+    }
+}
+
+void ColorTransitionAnimation::finish(Adafruit_NeoPixel& strip) {
+    // Ensure the final frame (end color) is applied
+    for (int i = 0; i < strip.numPixels(); i++) {
+        strip.setPixelColor(i, endColor);
+    }
+}
+
+void ColorTransitionAnimation::setData(JsonDocument& data) {
+    // Parse JSON data for ColorTransitionAnimation
+    if (data.containsKey(JsonKeys::Animation::ColorTransition::START_COLOR)) {
+        JsonObject startColorObj = data[JsonKeys::Animation::ColorTransition::START_COLOR];
+        if (startColorObj.containsKey(JsonKeys::Color::RED) && 
+            startColorObj.containsKey(JsonKeys::Color::GREEN) && 
+            startColorObj.containsKey(JsonKeys::Color::BLUE)) {
+            uint8_t r = startColorObj[JsonKeys::Color::RED];
+            uint8_t g = startColorObj[JsonKeys::Color::GREEN];
+            uint8_t b = startColorObj[JsonKeys::Color::BLUE];
+            startColor = Adafruit_NeoPixel::Color(r, g, b);
+        }
+    }
+    
+    if (data.containsKey(JsonKeys::Animation::ColorTransition::END_COLOR)) {
+        JsonObject endColorObj = data[JsonKeys::Animation::ColorTransition::END_COLOR];
+        if (endColorObj.containsKey(JsonKeys::Color::RED) && 
+            endColorObj.containsKey(JsonKeys::Color::GREEN) && 
+            endColorObj.containsKey(JsonKeys::Color::BLUE)) {
+            uint8_t r = endColorObj[JsonKeys::Color::RED];
+            uint8_t g = endColorObj[JsonKeys::Color::GREEN];
+            uint8_t b = endColorObj[JsonKeys::Color::BLUE];
+            endColor = Adafruit_NeoPixel::Color(r, g, b);
+        }
     }
 }

@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include <ArduinoJson.h>
 
 class BaseAnimation {
 public:
@@ -11,6 +12,8 @@ public:
 
     virtual void begin();
     virtual void update(Adafruit_NeoPixel& strip, float currentTime);
+    virtual void finish(Adafruit_NeoPixel& strip);
+    virtual void setData(JsonDocument& data);
 
     float getLength() const { return length; }
 

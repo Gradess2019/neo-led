@@ -10,6 +10,8 @@ public:
 
     virtual void begin() override;
     virtual void update(Adafruit_NeoPixel& strip, float currentTime) override;
+    virtual void finish(Adafruit_NeoPixel& strip) override;
+    virtual void setData(JsonDocument& data) override;
 
     void setStartColor(uint32_t color) { startColor = color; }
     void setEndColor(uint32_t color) { endColor = color; }
