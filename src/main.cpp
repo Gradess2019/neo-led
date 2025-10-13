@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include "NeoController.h"
-#include "NeoLoop.h"
+#include "Core/NeoController.h"
+#include "Core/NeoLoop.h"
 
 // LED strip configuration
 #define LED_PIN 3
