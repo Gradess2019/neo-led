@@ -1,16 +1,14 @@
 #include <Arduino.h>
-#include <Adafruit_NeoPixel.h>
-#include "Animations/ColorTransitionAnimation.h"
+#include "NeoController.h"
+#include "NeoLoop.h"
 
 // LED strip configuration
 #define LED_PIN 3
 #define LED_COUNT 3
 
-// Create NeoPixel object with ESP32-C3 compatible settings
-Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
-
-// Create color transition animation
-ColorTransitionAnimation* colorAnim;
+// Create NeoController and NeoLoop
+NeoController controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
+NeoLoop neoLoop;
 
 void setup() {
   // Initialize serial communication
@@ -18,52 +16,56 @@ void setup() {
   delay(2000); // Give time for serial to initialize
   Serial.println("NeoLED Test Program");
   
-  // Initialize the LED strip
-  strip.begin();
-  strip.clear();
-  strip.show();
+  // Initialize NeoLoop
+  neoLoop.begin();
   
-  Serial.println("LED strip initialized!");
+  // Initialize NeoController
+  controller.begin();
+  
+  Serial.println("NeoController initialized!");
   Serial.print("Pin: ");
   Serial.println(LED_PIN);
   Serial.print("LEDs: ");
   Serial.println(LED_COUNT);
   
-  // Initialize color transition animation
-  colorAnim = new ColorTransitionAnimation();
-  colorAnim->setStartColor(strip.Color(255, 0, 0));  // Red
-  colorAnim->setEndColor(strip.Color(0, 0, 255));    // Blue
-  colorAnim->begin();
+  // Set up color transition animation
+  controller.setAnimation(AnimationType::ColorTransitionAnimation);
   
-  Serial.println("Color transition animation initialized!");
+  // Set colors for the animation
+  uint32_t redColor = Adafruit_NeoPixel::Color(255, 0, 0);    // Red
+  uint32_t blueColor = Adafruit_NeoPixel::Color(0, 0, 255);  // Blue
+  controller.setColorTransitionColors(redColor, blueColor);
+  
+  // Set playrate and start the animation
+  controller.setPlayRate(0.05f);  // Normal speed
+  controller.play();
+  
+  Serial.println("Color transition animation started!");
+  Serial.println("Animation should transition from Red to Blue over 1 second");
 }
 
 void loop() {
-  // Update animation every 33ms for 30 FPS
-  static unsigned long lastUpdate = 0;
-  if (millis() - lastUpdate > 33) {
-    // Get current time in seconds with playrate adjustment
-    float playRate = 0.05f;  // Play 4 times slower
-    float currentTime = (millis() / 1000.0f) * playRate;
-    
-    // Update the color transition animation
-    colorAnim->update(strip, currentTime);
-    
-    // Show the updated strip
-    strip.show();
-    
-    lastUpdate = millis();
-  }
+  // Update NeoLoop for delta time calculation
+  neoLoop.update();
+  
+  // Update NeoController with delta time
+  controller.update(neoLoop.getDeltaTime());
   
   // Print status every 2 seconds
   static unsigned long lastLog = 0;
   if (millis() - lastLog > 2000) {
-    Serial.print("Color transition running - LEDs: ");
+    Serial.print("NeoController running - LEDs: ");
     Serial.print(LED_COUNT);
     Serial.print(", Pin: ");
     Serial.print(LED_PIN);
-    Serial.print(", Time: ");
-    Serial.println(millis());
+    Serial.print(", FPS: ");
+    Serial.print(neoLoop.getFPS());
+    Serial.print(", Playing: ");
+    Serial.print(controller.isPlaying());
+    Serial.print(", Current Time: ");
+    Serial.print(controller.getCurrentTime());
+    Serial.print(", Animation Type: ");
+    Serial.println((int)controller.getCurrentAnimationType());
     lastLog = millis();
   }
   

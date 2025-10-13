@@ -27,8 +27,8 @@ void NeoController::update(float deltaTime) {
         return;
     }
 
-    // Update current time with playrate
-    currentTime += deltaTime * playRate;
+    // Update current time with playrate (convert deltaTime from ms to seconds)
+    currentTime += (deltaTime / 1000.0f) * playRate;
 
     // Check if animation has exceeded its length
     if (currentTime >= currentAnimation->getLength()) {
@@ -97,6 +97,13 @@ void NeoController::updateType(neoPixelType type) {
 
 void NeoController::updateLength(uint16_t numPixels) {
     strip.updateLength(numPixels);
+}
+
+void NeoController::setColorTransitionColors(uint32_t startColor, uint32_t endColor) {
+    if (currentAnimationType == AnimationType::ColorTransitionAnimation) {
+        colorTransitionAnim.setStartColor(startColor);
+        colorTransitionAnim.setEndColor(endColor);
+    }
 }
 
 void NeoController::finish() {

@@ -26,6 +26,9 @@ public:
     void setPin(uint8_t pin);
     void updateType(neoPixelType type);
     void updateLength(uint16_t numPixels);
+    
+    // Animation configuration methods
+    void setColorTransitionColors(uint32_t startColor, uint32_t endColor);
 
     AnimationType getCurrentAnimationType() const { return currentAnimationType; }
     float getPlayRate() const { return playRate; }
