@@ -8,6 +8,7 @@ NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type)
     playRate = 1.0f;
     isActive = false;
     isInitialized = false;
+    loopEnabled = false;
     lastUpdateTime = 0;
 }
 
@@ -32,8 +33,13 @@ void NeoController::update(float deltaTime) {
 
     // Check if animation has exceeded its length
     if (currentTime >= currentAnimation->getLength()) {
-        // Finish the animation and stop
+        // Call finish to ensure last frame is applied
         finish();
+        
+        if (loopEnabled) {
+            // Restart animation from beginning
+            isActive = true;
+        }
         return;
     }
 
@@ -55,6 +61,10 @@ void NeoController::setAnimation(AnimationType type) {
 
 void NeoController::setPlayRate(float rate) {
     playRate = rate;
+}
+
+void NeoController::setLoop(bool loop) {
+    loopEnabled = loop;
 }
 
 void NeoController::play() {

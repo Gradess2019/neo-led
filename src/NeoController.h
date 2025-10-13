@@ -17,6 +17,7 @@ public:
 
     void setAnimation(AnimationType type);
     void setPlayRate(float rate);
+    void setLoop(bool loop);
     void play();
     void pause();
     void stop();
@@ -34,6 +35,7 @@ public:
     float getPlayRate() const { return playRate; }
     bool isPlaying() const { return isActive; }
     float getCurrentTime() const { return currentTime; }
+    bool isLooping() const { return loopEnabled; }
 
 private:
     Adafruit_NeoPixel strip;
@@ -43,6 +45,7 @@ private:
     float playRate;
     bool isActive;
     bool isInitialized;
+    bool loopEnabled;
     unsigned long lastUpdateTime;
     
     // Static animation objects - no dynamic allocation

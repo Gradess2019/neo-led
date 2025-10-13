@@ -11,64 +11,65 @@ NeoController controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
 NeoLoop neoLoop;
 
 void setup() {
-  // Initialize serial communication
-  Serial.begin(115200);
-  delay(2000); // Give time for serial to initialize
-  Serial.println("NeoLED Test Program");
-  
-  // Initialize NeoLoop
-  neoLoop.begin();
-  
-  // Initialize NeoController
-  controller.begin();
-  
-  Serial.println("NeoController initialized!");
-  Serial.print("Pin: ");
-  Serial.println(LED_PIN);
-  Serial.print("LEDs: ");
-  Serial.println(LED_COUNT);
-  
-  // Set up color transition animation
-  controller.setAnimation(AnimationType::ColorTransitionAnimation);
-  
-  // Set colors for the animation
-  uint32_t redColor = Adafruit_NeoPixel::Color(255, 0, 0);    // Red
-  uint32_t blueColor = Adafruit_NeoPixel::Color(0, 0, 255);  // Blue
-  controller.setColorTransitionColors(redColor, blueColor);
-  
-  // Set playrate and start the animation
-  controller.setPlayRate(0.05f);  // Normal speed
-  controller.play();
-  
-  Serial.println("Color transition animation started!");
-  Serial.println("Animation should transition from Red to Blue over 1 second");
+    // Initialize serial communication
+    Serial.begin(115200);
+    delay(2000); // Give time for serial to initialize
+    Serial.println("NeoLED Test Program");
+    
+    // Initialize NeoLoop
+    neoLoop.begin();
+    
+    // Initialize NeoController
+    controller.begin();
+    
+    Serial.println("NeoController initialized!");
+    Serial.print("Pin: ");
+    Serial.println(LED_PIN);
+    Serial.print("LEDs: ");
+    Serial.println(LED_COUNT);
+    
+    // Set up color transition animation
+    controller.setAnimation(AnimationType::ColorTransitionAnimation);
+    
+    // Set colors for the animation
+    uint32_t redColor = Adafruit_NeoPixel::Color(255, 0, 0);    // Red
+    uint32_t blueColor = Adafruit_NeoPixel::Color(0, 0, 255);  // Blue
+    controller.setColorTransitionColors(redColor, blueColor);
+    
+    // Set playrate and start the animation
+    controller.setPlayRate(0.5f);  // Normal speed
+    controller.setLoop(true);
+    controller.play();
+    
+    Serial.println("Color transition animation started!");
+    Serial.println("Animation should transition from Red to Blue over 1 second");
 }
 
 void loop() {
-  // Update NeoLoop for delta time calculation
-  neoLoop.update();
-  
-  // Update NeoController with delta time
-  controller.update(neoLoop.getDeltaTime());
-  
-  // Print status every 2 seconds
-  static unsigned long lastLog = 0;
-  if (millis() - lastLog > 2000) {
-    Serial.print("NeoController running - LEDs: ");
-    Serial.print(LED_COUNT);
-    Serial.print(", Pin: ");
-    Serial.print(LED_PIN);
-    Serial.print(", FPS: ");
-    Serial.print(neoLoop.getFPS());
-    Serial.print(", Playing: ");
-    Serial.print(controller.isPlaying());
-    Serial.print(", Current Time: ");
-    Serial.print(controller.getCurrentTime());
-    Serial.print(", Animation Type: ");
-    Serial.println((int)controller.getCurrentAnimationType());
-    lastLog = millis();
-  }
-  
-  // Small delay to prevent CPU overload
-  delay(5);
+    // Update NeoLoop for delta time calculation
+    neoLoop.update();
+    
+    // Update NeoController with delta time
+    controller.update(neoLoop.getDeltaTime());
+    
+    // Print status every 2 seconds
+    static unsigned long lastLog = 0;
+    if (millis() - lastLog > 2000) {
+        Serial.print("NeoController running - LEDs: ");
+        Serial.print(LED_COUNT);
+        Serial.print(", Pin: ");
+        Serial.print(LED_PIN);
+        Serial.print(", FPS: ");
+        Serial.print(neoLoop.getFPS());
+        Serial.print(", Playing: ");
+        Serial.print(controller.isPlaying());
+        Serial.print(", Current Time: ");
+        Serial.print(controller.getCurrentTime());
+        Serial.print(", Animation Type: ");
+        Serial.println((int)controller.getCurrentAnimationType());
+        lastLog = millis();
+    }
+    
+    // Small delay to prevent CPU overload
+    delay(5);
 }
