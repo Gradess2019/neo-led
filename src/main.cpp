@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include "Animations/ColorTransitionAnimation.h"
 
 // LED strip configuration
 #define LED_PIN 3
@@ -7,6 +8,9 @@
 
 // Create NeoPixel object with ESP32-C3 compatible settings
 Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
+
+// Create color transition animation
+ColorTransitionAnimation* colorAnim;
 
 void setup() {
   // Initialize serial communication
@@ -24,73 +28,41 @@ void setup() {
   Serial.println(LED_PIN);
   Serial.print("LEDs: ");
   Serial.println(LED_COUNT);
+  
+  // Initialize color transition animation
+  colorAnim = new ColorTransitionAnimation();
+  colorAnim->setStartColor(strip.Color(255, 0, 0));  // Red
+  colorAnim->setEndColor(strip.Color(0, 0, 255));    // Blue
+  colorAnim->begin();
+  
+  Serial.println("Color transition animation initialized!");
 }
 
 void loop() {
-  // Color flow animation
+  // Update animation every 33ms for 30 FPS
   static unsigned long lastUpdate = 0;
-  static int hue = 0;
-  
-  // Update every 33ms for 30 FPS
   if (millis() - lastUpdate > 33) {
-    // Calculate RGB values from hue (0-360)
-    int r, g, b;
+    // Get current time in seconds with playrate adjustment
+    float playRate = 0.05f;  // Play 4 times slower
+    float currentTime = (millis() / 1000.0f) * playRate;
     
-    if (hue < 60) {
-      // Red to Yellow
-      r = 255;
-      g = (hue * 255) / 60;
-      b = 0;
-    } else if (hue < 120) {
-      // Yellow to Green
-      r = 255 - ((hue - 60) * 255) / 60;
-      g = 255;
-      b = 0;
-    } else if (hue < 180) {
-      // Green to Cyan
-      r = 0;
-      g = 255;
-      b = ((hue - 120) * 255) / 60;
-    } else if (hue < 240) {
-      // Cyan to Blue
-      r = 0;
-      g = 255 - ((hue - 180) * 255) / 60;
-      b = 255;
-    } else if (hue < 300) {
-      // Blue to Magenta
-      r = ((hue - 240) * 255) / 60;
-      g = 0;
-      b = 255;
-    } else {
-      // Magenta to Red
-      r = 255;
-      g = 0;
-      b = 255 - ((hue - 300) * 255) / 60;
-    }
+    // Update the color transition animation
+    colorAnim->update(strip, currentTime);
     
-    // Set all LEDs to the same color
-    for (int i = 0; i < LED_COUNT; i++) {
-      strip.setPixelColor(i, strip.Color(r, g, b));
-    }
-    
-    // Update the strip
+    // Show the updated strip
     strip.show();
     
-    // Increment hue and wrap around
-    hue = (hue + 2) % 360;
     lastUpdate = millis();
   }
   
   // Print status every 2 seconds
   static unsigned long lastLog = 0;
   if (millis() - lastLog > 2000) {
-    Serial.print("Color flow running - LEDs: ");
+    Serial.print("Color transition running - LEDs: ");
     Serial.print(LED_COUNT);
     Serial.print(", Pin: ");
     Serial.print(LED_PIN);
-    Serial.print(", Hue: ");
-    Serial.print(hue);
-    Serial.print("°, Time: ");
+    Serial.print(", Time: ");
     Serial.println(millis());
     lastLog = millis();
   }
