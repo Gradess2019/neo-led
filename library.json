@@ -1,8 +1,8 @@
 {
-  "name": "BMI160 Module",
+  "name": "NeoLED",
   "version": "1.0.0",
-  "description": "BMI160 Module for Arduino",
-  "keywords": ["board", "bmi", "bmi160", "sensor", "imu", "accelerometer", "gyroscope"],
+  "description": "NeoLED - A wrapper library around NeoPatterns for easy LED strip control",
+  "keywords": ["led", "neopixel", "ws2812", "patterns", "animation", "strip", "rgb"],
   "authors": [
     {
       "name": "Gradess",
