@@ -11,6 +11,7 @@ public:
 
     virtual void begin();
     virtual void update(Adafruit_NeoPixel& strip, float currentTime);
+    virtual void finish(Adafruit_NeoPixel& strip);
 
     float getLength() const { return length; }
 

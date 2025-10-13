@@ -30,6 +30,13 @@ void NeoController::update(float deltaTime) {
     // Update current time with playrate
     currentTime += deltaTime * playRate;
 
+    // Check if animation has exceeded its length
+    if (currentTime >= currentAnimation->getLength()) {
+        // Finish the animation and stop
+        finish();
+        return;
+    }
+
     // Update the animation
     currentAnimation->update(strip, currentTime);
     
@@ -90,4 +97,13 @@ void NeoController::updateType(neoPixelType type) {
 
 void NeoController::updateLength(uint16_t numPixels) {
     strip.updateLength(numPixels);
+}
+
+void NeoController::finish() {
+    if (currentAnimation) {
+        currentAnimation->finish(strip);
+        strip.show();
+    }
+    isActive = false;
+    currentTime = 0.0f;
 }

@@ -20,6 +20,7 @@ public:
     void play();
     void pause();
     void stop();
+    void finish();
     
     // Strip configuration methods
     void setPin(uint8_t pin);

@@ -42,3 +42,10 @@ void ColorTransitionAnimation::update(Adafruit_NeoPixel& strip, float currentTim
         strip.setPixelColor(i, strip.Color(currentR, currentG, currentB));
     }
 }
+
+void ColorTransitionAnimation::finish(Adafruit_NeoPixel& strip) {
+    // Ensure the final frame (end color) is applied
+    for (int i = 0; i < strip.numPixels(); i++) {
+        strip.setPixelColor(i, endColor);
+    }
+}
