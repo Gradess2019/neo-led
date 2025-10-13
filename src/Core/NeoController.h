@@ -5,6 +5,7 @@
 #include <Adafruit_NeoPixel.h>
 #include "Animations/BaseAnimation.h"
 #include "Animations/ColorTransitionAnimation.h"
+#include "Animations/WaveAnimation.h"
 #include "NeoTypes.h"
 
 class NeoController {
@@ -50,6 +51,7 @@ private:
     
     // Static animation objects - no dynamic allocation
     ColorTransitionAnimation colorTransitionAnim;
+    WaveAnimation waveAnim;
     
     void setCurrentAnimation(AnimationType type);
 };

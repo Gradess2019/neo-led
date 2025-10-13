@@ -1,7 +1,7 @@
 #include "NeoController.h"
 
 NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-    : strip(numPixels, pin, type), colorTransitionAnim() {
+    : strip(numPixels, pin, type), colorTransitionAnim(), waveAnim() {
     currentAnimation = nullptr;
     currentAnimationType = AnimationType::None;
     currentTime = 0.0f;
@@ -93,6 +93,10 @@ void NeoController::setCurrentAnimation(AnimationType type) {
             
         case AnimationType::ColorTransitionAnimation:
             currentAnimation = &colorTransitionAnim;
+            break;
+            
+        case AnimationType::Wave:
+            currentAnimation = &waveAnim;
             break;
     }
 }

@@ -28,17 +28,15 @@ void setup() {
     Serial.print("LEDs: ");
     Serial.println(LED_COUNT);
     
-    // Set up color transition animation
-    controller.setAnimation(AnimationType::ColorTransitionAnimation);
+    // Set up wave animation
+    controller.setAnimation(AnimationType::Wave);
     
-    // Set colors for the animation using JSON
+    // Set wave properties using JSON
     JsonDocument doc;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 0;
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 255;
+    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
+    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    doc[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length of 2 pixels
     controller.setAnimationData(doc);
     
     // Set playrate and start the animation
@@ -46,8 +44,8 @@ void setup() {
     controller.setLoop(true);
     controller.play();
     
-    Serial.println("Color transition animation started!");
-    Serial.println("Animation should transition from Red to Blue over 1 second");
+    Serial.println("Wave animation started!");
+    Serial.println("Animation should create a green wave effect across the LEDs");
 }
 
 void loop() {
