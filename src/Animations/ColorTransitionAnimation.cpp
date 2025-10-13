@@ -1,4 +1,5 @@
 #include "ColorTransitionAnimation.h"
+#include "NeoTypes.h"
 
 ColorTransitionAnimation::ColorTransitionAnimation() 
     : BaseAnimation(1.0f), startColor(0), endColor(0) {
@@ -47,5 +48,32 @@ void ColorTransitionAnimation::finish(Adafruit_NeoPixel& strip) {
     // Ensure the final frame (end color) is applied
     for (int i = 0; i < strip.numPixels(); i++) {
         strip.setPixelColor(i, endColor);
+    }
+}
+
+void ColorTransitionAnimation::setData(JsonDocument& data) {
+    // Parse JSON data for ColorTransitionAnimation
+    if (data.containsKey(AnimationJsonKeys::ColorTransitionAnimation::START_COLOR)) {
+        JsonObject startColorObj = data[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR];
+        if (startColorObj.containsKey(AnimationJsonKeys::ColorKeys::RED) && 
+            startColorObj.containsKey(AnimationJsonKeys::ColorKeys::GREEN) && 
+            startColorObj.containsKey(AnimationJsonKeys::ColorKeys::BLUE)) {
+            uint8_t r = startColorObj[AnimationJsonKeys::ColorKeys::RED];
+            uint8_t g = startColorObj[AnimationJsonKeys::ColorKeys::GREEN];
+            uint8_t b = startColorObj[AnimationJsonKeys::ColorKeys::BLUE];
+            startColor = Adafruit_NeoPixel::Color(r, g, b);
+        }
+    }
+    
+    if (data.containsKey(AnimationJsonKeys::ColorTransitionAnimation::END_COLOR)) {
+        JsonObject endColorObj = data[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR];
+        if (endColorObj.containsKey(AnimationJsonKeys::ColorKeys::RED) && 
+            endColorObj.containsKey(AnimationJsonKeys::ColorKeys::GREEN) && 
+            endColorObj.containsKey(AnimationJsonKeys::ColorKeys::BLUE)) {
+            uint8_t r = endColorObj[AnimationJsonKeys::ColorKeys::RED];
+            uint8_t g = endColorObj[AnimationJsonKeys::ColorKeys::GREEN];
+            uint8_t b = endColorObj[AnimationJsonKeys::ColorKeys::BLUE];
+            endColor = Adafruit_NeoPixel::Color(r, g, b);
+        }
     }
 }

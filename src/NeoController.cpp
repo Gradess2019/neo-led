@@ -109,10 +109,9 @@ void NeoController::updateLength(uint16_t numPixels) {
     strip.updateLength(numPixels);
 }
 
-void NeoController::setColorTransitionColors(uint32_t startColor, uint32_t endColor) {
-    if (currentAnimationType == AnimationType::ColorTransitionAnimation) {
-        colorTransitionAnim.setStartColor(startColor);
-        colorTransitionAnim.setEndColor(endColor);
+void NeoController::setAnimationData(JsonDocument& data) {
+    if (currentAnimation) {
+        currentAnimation->setData(data);
     }
 }
 

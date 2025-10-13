@@ -29,7 +29,7 @@ public:
     void updateLength(uint16_t numPixels);
     
     // Animation configuration methods
-    void setColorTransitionColors(uint32_t startColor, uint32_t endColor);
+    void setAnimationData(JsonDocument& data);
 
     AnimationType getCurrentAnimationType() const { return currentAnimationType; }
     float getPlayRate() const { return playRate; }

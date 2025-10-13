@@ -31,10 +31,15 @@ void setup() {
     // Set up color transition animation
     controller.setAnimation(AnimationType::ColorTransitionAnimation);
     
-    // Set colors for the animation
-    uint32_t redColor = Adafruit_NeoPixel::Color(255, 0, 0);    // Red
-    uint32_t blueColor = Adafruit_NeoPixel::Color(0, 0, 255);  // Blue
-    controller.setColorTransitionColors(redColor, blueColor);
+    // Set colors for the animation using JSON
+    JsonDocument doc;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::RED] = 255;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::GREEN] = 0;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::START_COLOR][AnimationJsonKeys::ColorKeys::BLUE] = 0;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::RED] = 0;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::GREEN] = 0;
+    doc[AnimationJsonKeys::ColorTransitionAnimation::END_COLOR][AnimationJsonKeys::ColorKeys::BLUE] = 255;
+    controller.setAnimationData(doc);
     
     // Set playrate and start the animation
     controller.setPlayRate(0.5f);  // Normal speed
