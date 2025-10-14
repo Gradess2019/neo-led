@@ -20,23 +20,17 @@ A powerful and easy-to-use Arduino library for controlling WS2812B (NeoPixel) LE
 
 ## Installation
 
-### Using Arduino IDE Library Manager
-1. Open Arduino IDE
-2. Go to Tools → Manage Libraries
-3. Search for "NeoLED"
-4. Click Install
-
 ### Manual Installation
 1. Download the latest release from GitHub
 2. Extract the ZIP file
 3. Copy the NeoLED folder to your Arduino libraries directory
 4. Restart Arduino IDE
 
-### Using PlatformIO
+### Using PlatformIO (Manual Installation)
 Add to your `platformio.ini`:
 ```ini
 lib_deps = 
-    gradess/NeoLED
+    symlink://<PATH_TO_NEOLED>\NeoLED
 ```
 
 ## Dependencies
