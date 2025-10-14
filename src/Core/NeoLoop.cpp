@@ -1,5 +1,5 @@
-#include "NeoLoop.h"
-#include "NeoController.h"
+#include "NeoLED/Core/NeoLoop.h"
+#include "NeoLED/Core/NeoController.h"
 
 NeoLoop::NeoLoop() {
     lastUpdateTime = 0;

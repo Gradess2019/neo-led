@@ -3,10 +3,10 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
-#include "Animations/BaseAnimation.h"
-#include "Animations/ColorTransitionAnimation.h"
-#include "Animations/WaveAnimation.h"
-#include "NeoTypes.h"
+#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/ColorTransitionAnimation.h"
+#include "NeoLED/Animations/WaveAnimation.h"
+#include "NeoLED/NeoTypes.h"
 
 class NeoController {
 public:

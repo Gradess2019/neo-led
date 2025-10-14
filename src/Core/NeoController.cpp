@@ -1,4 +1,4 @@
-#include "NeoController.h"
+#include "NeoLED/Core/NeoController.h"
 
 NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
     : strip(numPixels, pin, type), colorTransitionAnim(), waveAnim() {

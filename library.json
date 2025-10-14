@@ -10,6 +10,21 @@
     }
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gradess/NeoLED.git"
+  },
+  "homepage": "https://github.com/gradess/NeoLED",
   "frameworks": ["arduino"],
-  "platforms": ["uno", "espressif32"]
+  "platforms": ["uno", "espressif32"],
+  "dependencies": [
+    {
+      "name": "Adafruit NeoPixel",
+      "version": "^1.15.1"
+    },
+    {
+      "name": "ArduinoJson",
+      "version": "^7.4.2"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-#include "BaseAnimation.h"
+#include "NeoLED/Animations/BaseAnimation.h"
 
 BaseAnimation::BaseAnimation() : length(1.0f) {
     isInitialized = false;

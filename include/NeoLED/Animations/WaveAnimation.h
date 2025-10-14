@@ -1,7 +1,7 @@
 #ifndef WAVEANIMATION_H
 #define WAVEANIMATION_H
 
-#include "Animations/BaseAnimation.h"
+#include "NeoLED/Animations/BaseAnimation.h"
 
 class WaveAnimation : public BaseAnimation {
 public:
