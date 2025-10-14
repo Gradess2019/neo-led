@@ -11,27 +11,27 @@
 class NeoController {
 public:
     NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type = NEO_GRB + NEO_KHZ800);
-    ~NeoController();
+    virtual ~NeoController();
 
-    void begin();
-    void update(float deltaTime);
+    virtual void begin();
+    virtual void update(float deltaTime);
 
-    void setAnimation(AnimationType type);
-    void setPlayRate(float rate);
-    void setLoop(bool loop);
-    void setReverse(bool reverse);
-    void play();
-    void pause();
-    void stop();
-    void finish();
+    virtual void setAnimation(AnimationType type);
+    virtual void setPlayRate(float rate);
+    virtual void setLoop(bool loop);
+    virtual void setReverse(bool reverse);
+    virtual void play();
+    virtual void pause();
+    virtual void stop();
+    virtual void finish();
     
     // Strip configuration methods
-    void setPin(uint8_t pin);
-    void updateType(neoPixelType type);
-    void updateLength(uint16_t numPixels);
+    virtual void setPin(uint8_t pin);
+    virtual void updateType(neoPixelType type);
+    virtual void updateLength(uint16_t numPixels);
     
     // Animation configuration methods
-    void setAnimationData(JsonDocument& data);
+    virtual void setAnimationData(JsonDocument& data);
 
     AnimationType getCurrentAnimationType() const { return currentAnimationType; }
     float getPlayRate() const { return playRate; }
@@ -40,7 +40,7 @@ public:
     bool isLooping() const { return loopEnabled; }
     bool isReversed() const { return reverseEnabled; }
 
-private:
+protected:
     Adafruit_NeoPixel strip;
     BaseAnimation* currentAnimation;
     AnimationType currentAnimationType;
@@ -56,7 +56,7 @@ private:
     ColorTransitionAnimation colorTransitionAnim;
     WaveAnimation waveAnim;
     
-    void setCurrentAnimation(AnimationType type);
+    virtual void setCurrentAnimation(AnimationType type);
 };
 
 #endif // NEOCONTROLLER_H

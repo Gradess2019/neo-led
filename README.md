@@ -160,8 +160,65 @@ doc["length"] = 5;  // Wave length in pixels
 
 See the `examples/` directory for complete examples:
 
-- **BasicUsage** - Simple color transition and wave animations
+- **BasicUsage** - Simple color transition and wave animations with JSON configuration
+- **CustomController** - Demonstrates extending NeoController and NeoLoop classes
 - More examples coming soon!
+
+## Extensibility
+
+The NeoLED library is designed for maximum extensibility:
+
+### **Extending Animations**
+Create custom animations by extending `BaseAnimation`:
+
+```cpp
+class MyCustomAnimation : public BaseAnimation {
+public:
+    MyCustomAnimation() : BaseAnimation(2.0f) {} // 2 second duration
+    
+    virtual void update(Adafruit_NeoPixel& strip, float currentTime) override {
+        // Your custom animation logic here
+    }
+    
+    virtual void setData(JsonDocument& data) override {
+        // Handle custom JSON configuration
+    }
+};
+```
+
+### **Extending Controllers**
+Create custom controllers by extending `NeoController`:
+
+```cpp
+class MyCustomController : public NeoController {
+public:
+    MyCustomController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
+        : NeoController(numPixels, pin, type) {}
+    
+    virtual void update(float deltaTime) override {
+        // Add custom behavior before/after parent update
+        NeoController::update(deltaTime);
+    }
+    
+    // Add custom methods and properties
+    void setCustomProperty(int value) { /* ... */ }
+};
+```
+
+### **Extending Loops**
+Create custom loops by extending `NeoLoop`:
+
+```cpp
+class MyCustomLoop : public NeoLoop {
+public:
+    virtual void update() override {
+        // Add custom behavior before/after parent update
+        NeoLoop::update();
+    }
+    
+    // Add custom monitoring, logging, etc.
+};
+```
 
 ## Performance Tips
 
