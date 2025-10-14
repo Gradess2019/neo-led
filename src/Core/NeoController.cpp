@@ -1,7 +1,7 @@
 #include "NeoController.h"
 
 NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-    : strip(numPixels, pin, type), colorTransitionAnim() {
+    : strip(numPixels, pin, type), colorTransitionAnim(), waveAnim() {
     currentAnimation = nullptr;
     currentAnimationType = AnimationType::None;
     currentTime = 0.0f;
@@ -9,6 +9,7 @@ NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type)
     isActive = false;
     isInitialized = false;
     loopEnabled = false;
+    reverseEnabled = false;
     lastUpdateTime = 0;
 }
 
@@ -28,19 +29,42 @@ void NeoController::update(float deltaTime) {
         return;
     }
 
-    // Update current time with playrate (convert deltaTime from ms to seconds)
-    currentTime += (deltaTime / 1000.0f) * playRate;
-
-    // Check if animation has exceeded its length
-    if (currentTime >= currentAnimation->getLength()) {
-        // Call finish to ensure last frame is applied
-        finish();
+    // Calculate time delta with playrate (convert deltaTime from ms to seconds)
+    float timeDelta = (deltaTime / 1000.0f) * playRate;
+    
+    // Apply reverse direction if enabled
+    if (reverseEnabled) {
+        currentTime -= timeDelta;
         
-        if (loopEnabled) {
-            // Restart animation from beginning
-            isActive = true;
+        // Check if animation has gone before the start
+        if (currentTime <= 0.0f) {
+            currentTime = 0.0f;
+            // Call finish to ensure first frame is applied
+            currentAnimation->update(strip, currentTime);
+            strip.show();
+            
+            if (loopEnabled) {
+                // Restart animation from end
+                currentTime = currentAnimation->getLength();
+            } else {
+                isActive = false;
+            }
+            return;
         }
-        return;
+    } else {
+        currentTime += timeDelta;
+        
+        // Check if animation has exceeded its length
+        if (currentTime >= currentAnimation->getLength()) {
+            // Call finish to ensure last frame is applied
+            finish();
+            
+            if (loopEnabled) {
+                // Restart animation from beginning
+                isActive = true;
+            }
+            return;
+        }
     }
 
     // Update the animation
@@ -65,6 +89,15 @@ void NeoController::setPlayRate(float rate) {
 
 void NeoController::setLoop(bool loop) {
     loopEnabled = loop;
+}
+
+void NeoController::setReverse(bool reverse) {
+    reverseEnabled = reverse;
+    
+    // If switching to reverse and not currently playing, start from the end
+    if (reverse && !isActive && currentAnimation) {
+        currentTime = currentAnimation->getLength();
+    }
 }
 
 void NeoController::play() {
@@ -93,6 +126,10 @@ void NeoController::setCurrentAnimation(AnimationType type) {
             
         case AnimationType::ColorTransitionAnimation:
             currentAnimation = &colorTransitionAnim;
+            break;
+            
+        case AnimationType::Wave:
+            currentAnimation = &waveAnim;
             break;
     }
 }

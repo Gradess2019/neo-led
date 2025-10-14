@@ -3,7 +3,8 @@
 
 enum class AnimationType {
     None,
-    ColorTransitionAnimation
+    ColorTransitionAnimation,
+    Wave
 };
 
 namespace JsonKeys {
@@ -17,6 +18,11 @@ namespace JsonKeys {
         namespace ColorTransition {
             static constexpr auto START_COLOR = "startColor";
             static constexpr auto END_COLOR = "endColor";
+        }
+        
+        namespace Wave {
+            static constexpr auto COLOR = "color";
+            static constexpr auto LENGTH = "length";
         }
     }
 }

@@ -5,6 +5,7 @@
 #include <Adafruit_NeoPixel.h>
 #include "Animations/BaseAnimation.h"
 #include "Animations/ColorTransitionAnimation.h"
+#include "Animations/WaveAnimation.h"
 #include "NeoTypes.h"
 
 class NeoController {
@@ -18,6 +19,7 @@ public:
     void setAnimation(AnimationType type);
     void setPlayRate(float rate);
     void setLoop(bool loop);
+    void setReverse(bool reverse);
     void play();
     void pause();
     void stop();
@@ -36,6 +38,7 @@ public:
     bool isPlaying() const { return isActive; }
     float getCurrentTime() const { return currentTime; }
     bool isLooping() const { return loopEnabled; }
+    bool isReversed() const { return reverseEnabled; }
 
 private:
     Adafruit_NeoPixel strip;
@@ -46,10 +49,12 @@ private:
     bool isActive;
     bool isInitialized;
     bool loopEnabled;
+    bool reverseEnabled;
     unsigned long lastUpdateTime;
     
     // Static animation objects - no dynamic allocation
     ColorTransitionAnimation colorTransitionAnim;
+    WaveAnimation waveAnim;
     
     void setCurrentAnimation(AnimationType type);
 };
