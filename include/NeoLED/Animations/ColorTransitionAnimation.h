@@ -1,9 +1,9 @@
 #ifndef COLORTRANSITIONANIMATION_H
 #define COLORTRANSITIONANIMATION_H
 
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 
-class ColorTransitionAnimation : public BaseAnimation {
+class ColorTransitionAnimation : public NeoAnimation {
 public:
     ColorTransitionAnimation();
     virtual ~ColorTransitionAnimation();

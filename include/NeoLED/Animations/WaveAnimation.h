@@ -1,9 +1,9 @@
 #ifndef WAVEANIMATION_H
 #define WAVEANIMATION_H
 
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 
-class WaveAnimation : public BaseAnimation {
+class WaveAnimation : public NeoAnimation {
 public:
     WaveAnimation();
     virtual ~WaveAnimation();

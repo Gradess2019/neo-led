@@ -163,12 +163,12 @@ See the `examples/` directory for complete examples:
 The NeoLED library is designed for maximum extensibility:
 
 ### **Extending Animations**
-Create custom animations by extending `BaseAnimation`:
+Create custom animations by extending `NeoAnimation`:
 
 ```cpp
-class MyCustomAnimation : public BaseAnimation {
+class MyCustomAnimation : public NeoAnimation {
 public:
-    MyCustomAnimation() : BaseAnimation(2.0f) {} // 2 second duration
+    MyCustomAnimation() : NeoAnimation(2.0f) {} // 2 second duration
     
     virtual void update(Adafruit_NeoPixel& strip, float currentTime) override {
         // Your custom animation logic here

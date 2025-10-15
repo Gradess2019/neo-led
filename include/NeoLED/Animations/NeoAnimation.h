@@ -1,14 +1,14 @@
-#ifndef BASEANIMATION_H
-#define BASEANIMATION_H
+#ifndef NEOANIMATION_H
+#define NEOANIMATION_H
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include <ArduinoJson.h>
 
-class BaseAnimation {
+class NeoAnimation {
 public:
-    BaseAnimation();
-    virtual ~BaseAnimation();
+    NeoAnimation();
+    virtual ~NeoAnimation();
 
     virtual void begin();
     virtual void update(Adafruit_NeoPixel& strip, float currentTime);
@@ -18,11 +18,11 @@ public:
     float getLength() const { return length; }
 
 protected:
-    BaseAnimation(float length);
+    NeoAnimation(float length);
 
 protected:
     bool isInitialized;
     const float length;
 };
 
-#endif // BASEANIMATION_H
+#endif // NEOANIMATION_H

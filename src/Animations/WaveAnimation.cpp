@@ -3,8 +3,8 @@
 #include <cmath>
 
 WaveAnimation::WaveAnimation()
-    : BaseAnimation(1.0f), waveColor(Adafruit_NeoPixel::Color(255, 255, 255)), waveLength(1) {
-    // Default length is 1.0f (1 second) from BaseAnimation
+    : NeoAnimation(1.0f), waveColor(Adafruit_NeoPixel::Color(255, 255, 255)), waveLength(1) {
+    // Default length is 1.0f (1 second) from NeoAnimation
     // Default color is white, wave length is 1 pixel
 }
 
@@ -13,7 +13,7 @@ WaveAnimation::~WaveAnimation() {
 }
 
 void WaveAnimation::begin() {
-    BaseAnimation::begin(); // Call base class begin
+    NeoAnimation::begin(); // Call base class begin
 }
 
 void WaveAnimation::update(Adafruit_NeoPixel& strip, float currentTime) {

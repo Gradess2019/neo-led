@@ -2,7 +2,7 @@
 #include "NeoLED/NeoTypes.h"
 
 ColorTransitionAnimation::ColorTransitionAnimation() 
-    : BaseAnimation(1.0f), startColor(0), endColor(0) {
+    : NeoAnimation(1.0f), startColor(0), endColor(0) {
 }
 
 ColorTransitionAnimation::~ColorTransitionAnimation() {
@@ -10,7 +10,7 @@ ColorTransitionAnimation::~ColorTransitionAnimation() {
 }
 
 void ColorTransitionAnimation::begin() {
-    BaseAnimation::begin();
+    NeoAnimation::begin();
 }
 
 void ColorTransitionAnimation::update(Adafruit_NeoPixel& strip, float currentTime) {

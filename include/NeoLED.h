@@ -9,7 +9,7 @@
 #include "NeoLED/Core/NeoLoop.h"
 
 // Animation classes
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
 

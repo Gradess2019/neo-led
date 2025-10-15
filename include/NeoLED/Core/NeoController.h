@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
 #include "NeoLED/NeoTypes.h"
@@ -42,7 +42,7 @@ public:
 
 protected:
     Adafruit_NeoPixel strip;
-    BaseAnimation* currentAnimation;
+    NeoAnimation* currentAnimation;
     AnimationType currentAnimationType;
     float currentTime;
     float playRate;
