@@ -16,11 +16,11 @@ void WaveAnimation::begin() {
     NeoAnimation::begin(); // Call base class begin
 }
 
-void WaveAnimation::update(Adafruit_NeoPixel& strip, float currentTime) {
+void WaveAnimation::updateAnimation(Adafruit_NeoPixel& strip) {
     if (!isInitialized) return;
 
     // Calculate progress (0.0 to 1.0) within the animation length
-    float progress = fmod(currentTime, getLength()) / getLength();
+    float progress = currentTime / length;
 
     // Clamp progress to [0, 1]
     if (progress < 0.0f) progress = 0.0f;

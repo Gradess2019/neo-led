@@ -9,7 +9,7 @@ public:
     virtual ~ColorTransitionAnimation();
 
     virtual void begin() override;
-    virtual void update(Adafruit_NeoPixel& strip, float currentTime) override;
+    virtual void updateAnimation(Adafruit_NeoPixel& strip) override;
     virtual void finish(Adafruit_NeoPixel& strip) override;
     virtual void setData(JsonDocument& data) override;
 

@@ -34,22 +34,17 @@ public:
     virtual void setAnimationData(JsonDocument& data);
 
     AnimationType getCurrentAnimationType() const { return currentAnimationType; }
-    float getPlayRate() const { return playRate; }
-    bool isPlaying() const { return isActive; }
-    float getCurrentTime() const { return currentTime; }
-    bool isLooping() const { return loopEnabled; }
-    bool isReversed() const { return reverseEnabled; }
+    float getPlayRate() const { return currentAnimation ? currentAnimation->getPlayRate() : 0.0f; }
+    bool isPlaying() const { return currentAnimation ? currentAnimation->isPlaying() : false; }
+    float getCurrentTime() const { return currentAnimation ? currentAnimation->getCurrentTime() : 0.0f; }
+    bool isLooping() const { return currentAnimation ? currentAnimation->isLooping() : false; }
+    bool isReversed() const { return currentAnimation ? currentAnimation->isReversed() : false; }
 
 protected:
     Adafruit_NeoPixel strip;
     NeoAnimation* currentAnimation;
     AnimationType currentAnimationType;
-    float currentTime;
-    float playRate;
-    bool isActive;
     bool isInitialized;
-    bool loopEnabled;
-    bool reverseEnabled;
     unsigned long lastUpdateTime;
     
     // Static animation objects - no dynamic allocation

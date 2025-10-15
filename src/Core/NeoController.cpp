@@ -4,12 +4,7 @@ NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type)
     : strip(numPixels, pin, type), colorTransitionAnim(), waveAnim() {
     currentAnimation = nullptr;
     currentAnimationType = AnimationType::None;
-    currentTime = 0.0f;
-    playRate = 1.0f;
-    isActive = false;
     isInitialized = false;
-    loopEnabled = false;
-    reverseEnabled = false;
     lastUpdateTime = 0;
 }
 
@@ -25,50 +20,12 @@ void NeoController::begin() {
 }
 
 void NeoController::update(float deltaTime) {
-    if (!isInitialized || !currentAnimation || !isActive) {
+    if (!isInitialized || !currentAnimation) {
         return;
     }
 
-    // Calculate time delta with playrate (convert deltaTime from ms to seconds)
-    float timeDelta = (deltaTime / 1000.0f) * playRate;
-    
-    // Apply reverse direction if enabled
-    if (reverseEnabled) {
-        currentTime -= timeDelta;
-        
-        // Check if animation has gone before the start
-        if (currentTime <= 0.0f) {
-            currentTime = 0.0f;
-            // Call finish to ensure first frame is applied
-            currentAnimation->update(strip, currentTime);
-            strip.show();
-            
-            if (loopEnabled) {
-                // Restart animation from end
-                currentTime = currentAnimation->getLength();
-            } else {
-                isActive = false;
-            }
-            return;
-        }
-    } else {
-        currentTime += timeDelta;
-        
-        // Check if animation has exceeded its length
-        if (currentTime >= currentAnimation->getLength()) {
-            // Call finish to ensure last frame is applied
-            finish();
-            
-            if (loopEnabled) {
-                // Restart animation from beginning
-                isActive = true;
-            }
-            return;
-        }
-    }
-
-    // Update the animation
-    currentAnimation->update(strip, currentTime);
+    // Delegate to the animation's update method
+    currentAnimation->update(strip, deltaTime);
     
     // Show the updated strip
     strip.show();
@@ -84,34 +41,40 @@ void NeoController::setAnimation(AnimationType type) {
 }
 
 void NeoController::setPlayRate(float rate) {
-    playRate = rate;
+    if (currentAnimation) {
+        currentAnimation->setPlayRate(rate);
+    }
 }
 
 void NeoController::setLoop(bool loop) {
-    loopEnabled = loop;
+    if (currentAnimation) {
+        currentAnimation->setLoop(loop);
+    }
 }
 
 void NeoController::setReverse(bool reverse) {
-    reverseEnabled = reverse;
-    
-    // If switching to reverse and not currently playing, start from the end
-    if (reverse && !isActive && currentAnimation) {
-        currentTime = currentAnimation->getLength();
+    if (currentAnimation) {
+        currentAnimation->setReverse(reverse);
     }
 }
 
 void NeoController::play() {
-    isActive = true;
+    if (currentAnimation) {
+        currentAnimation->play();
+    }
     lastUpdateTime = millis();
 }
 
 void NeoController::pause() {
-    isActive = false;
+    if (currentAnimation) {
+        currentAnimation->pause();
+    }
 }
 
 void NeoController::stop() {
-    isActive = false;
-    currentTime = 0.0f;
+    if (currentAnimation) {
+        currentAnimation->stop();
+    }
     strip.clear();
     strip.show();
 }
@@ -155,8 +118,7 @@ void NeoController::setAnimationData(JsonDocument& data) {
 void NeoController::finish() {
     if (currentAnimation) {
         currentAnimation->finish(strip);
+        currentAnimation->stop();
         strip.show();
     }
-    isActive = false;
-    currentTime = 0.0f;
 }

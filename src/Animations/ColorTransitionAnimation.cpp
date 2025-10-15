@@ -13,11 +13,11 @@ void ColorTransitionAnimation::begin() {
     NeoAnimation::begin();
 }
 
-void ColorTransitionAnimation::update(Adafruit_NeoPixel& strip, float currentTime) {
+void ColorTransitionAnimation::updateAnimation(Adafruit_NeoPixel& strip) {
     if (!isInitialized) return;
 
     // Calculate progress (0.0 to 1.0) within the animation length
-    float progress = fmod(currentTime, length) / length;
+    float progress = currentTime / length;
     
     // Clamp progress to [0, 1]
     if (progress < 0.0f) progress = 0.0f;
