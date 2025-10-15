@@ -1,21 +1,25 @@
+# Arduino IDE
+*.ino.bak
+*.ino.local
+
+# PlatformIO
 .pio
+.pioenvs
+.piolibdeps
 .vscode
 .idea
 .dummy
 
-# PlatformIO build artifacts
-.pioenvs/
-.piolibdeps/
-.pio/build/
-
-# SDK configuration files
-sdkconfig*
-sdkconfig.defaults
-
-# Managed components
-managed_components
+# Build outputs
+*.o
+*.elf
+*.bin
+*.hex
+*.map
 
 # IDE files
+.vscode/
+.idea/
 *.swp
 *.swo
 *~
@@ -24,5 +28,13 @@ managed_components
 .DS_Store
 Thumbs.db
 
-# Arduino IDE
-*.ino.bak
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Dependencies (if using git submodules)
+managed_components/
+
+# SDK config files (keep defaults, ignore generated)
+sdkconfig*

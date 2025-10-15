@@ -1,5 +1,5 @@
-#include "ColorTransitionAnimation.h"
-#include "NeoTypes.h"
+#include "NeoLED/Animations/ColorTransitionAnimation.h"
+#include "NeoLED/NeoTypes.h"
 
 ColorTransitionAnimation::ColorTransitionAnimation() 
     : BaseAnimation(1.0f), startColor(0), endColor(0) {

@@ -1,5 +1,5 @@
-#include "Animations/WaveAnimation.h"
-#include "NeoTypes.h"
+#include "NeoLED/Animations/WaveAnimation.h"
+#include "NeoLED/NeoTypes.h"
 #include <cmath>
 
 WaveAnimation::WaveAnimation()
