@@ -1,232 +1,140 @@
-/*
-  NeoLED Custom Controller Example
-  
-  This example demonstrates how to extend NeoController and NeoLoop classes
-  to create custom functionality.
-  
-  Features demonstrated:
-  - Extending NeoController with custom behavior
-  - Extending NeoLoop with custom update logic
-  - Overriding virtual methods for custom functionality
-  - Adding custom properties and methods
-  
-  Hardware Requirements:
-  - Arduino-compatible board (ESP32, Arduino Uno, etc.)
-  - WS2812B LED strip connected to a digital pin
-  
-  Wiring:
-  - LED strip VCC to 5V (or 3.3V for some boards)
-  - LED strip GND to GND
-  - LED strip DIN to digital pin (change LED_PIN below)
-  
-  This example is part of the NeoLED library.
-  https://github.com/gradess/NeoLED
-*/
+#include <Arduino.h>
+#include <ArduinoJson.h>
+#include "NeoLED.h"
 
-#include <NeoLED.h>
+// LED strip configuration
+#define LED_PIN 3
+#define LED_COUNT 8
+#define MAX_PIXELS 256
 
-// Configuration
-#define LED_PIN 2
-#define LED_COUNT 30
-#define LED_TYPE NEO_GRB + NEO_KHZ800
+// Create NeoController and NeoLoop with template parameters
+NeoController<MAX_PIXELS> controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
+NeoLoop<MAX_PIXELS> neoLoop;
 
-// Custom NeoController with additional functionality
-class CustomNeoController : public NeoController {
-public:
-    CustomNeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-        : NeoController(numPixels, pin, type), brightness(255), autoBrightness(false) {
-    }
-    
-    // Override begin() to add custom initialization
-    virtual void begin() override {
-        NeoController::begin(); // Call parent implementation
-        Serial.println("Custom controller initialized with enhanced features!");
-    }
-    
-    // Override update() to add custom behavior
-    virtual void update(float deltaTime) override {
-        // Custom brightness control
-        if (autoBrightness) {
-            adjustBrightness();
-        }
-        
-        // Call parent update
-        NeoController::update(deltaTime);
-    }
-    
-    // Override play() to add custom logging
-    virtual void play() override {
-        NeoController::play();
-        Serial.print("Custom controller started animation: ");
-        Serial.println((int)getCurrentAnimationType());
-    }
-    
-    // Custom methods
-    void setBrightness(uint8_t brightness) {
-        this->brightness = brightness;
-        // Apply brightness to the strip
-        for (int i = 0; i < strip.numPixels(); i++) {
-            uint32_t color = strip.getPixelColor(i);
-            uint8_t r = (color >> 16) & 0xFF;
-            uint8_t g = (color >> 8) & 0xFF;
-            uint8_t b = color & 0xFF;
-            
-            r = (r * brightness) / 255;
-            g = (g * brightness) / 255;
-            b = (b * brightness) / 255;
-            
-            strip.setPixelColor(i, strip.Color(r, g, b));
-        }
-        strip.show();
-    }
-    
-    void enableAutoBrightness(bool enable) {
-        autoBrightness = enable;
-    }
-    
-    uint8_t getBrightness() const { return brightness; }
-    bool isAutoBrightnessEnabled() const { return autoBrightness; }
-
-protected:
-    uint8_t brightness;
-    bool autoBrightness;
-    
-    void adjustBrightness() {
-        // Simple auto-brightness based on time of day simulation
-        static unsigned long lastAdjust = 0;
-        if (millis() - lastAdjust > 1000) { // Adjust every second
-            // Simulate day/night cycle
-            float timeOfDay = (millis() / 10000.0f) % 24.0f; // 10 seconds = 1 hour
-            uint8_t newBrightness;
-            
-            if (timeOfDay < 6.0f || timeOfDay > 18.0f) {
-                newBrightness = 50; // Night time - dim
-            } else if (timeOfDay < 8.0f || timeOfDay > 16.0f) {
-                newBrightness = 150; // Dawn/dusk - medium
-            } else {
-                newBrightness = 255; // Day time - bright
-            }
-            
-            if (newBrightness != brightness) {
-                setBrightness(newBrightness);
-                Serial.print("Auto-brightness adjusted to: ");
-                Serial.println(brightness);
-            }
-            lastAdjust = millis();
-        }
-    }
-};
-
-// Custom NeoLoop with enhanced functionality
-class CustomNeoLoop : public NeoLoop {
-public:
-    CustomNeoLoop() : NeoLoop(), frameCount(0), lastStatsTime(0) {
-    }
-    
-    // Override begin() to add custom initialization
-    virtual void begin() override {
-        NeoLoop::begin();
-        Serial.println("Custom loop initialized with enhanced monitoring!");
-    }
-    
-    // Override update() to add custom behavior
-    virtual void update() override {
-        frameCount++;
-        
-        // Call parent update
-        NeoLoop::update();
-        
-        // Custom statistics every 5 seconds
-        if (millis() - lastStatsTime > 5000) {
-            printStatistics();
-            lastStatsTime = millis();
-        }
-    }
-    
-    // Override registerController to add custom logging
-    virtual void registerController(NeoController* controller) override {
-        NeoLoop::registerController(controller);
-        Serial.print("Custom loop registered controller. Total: ");
-        Serial.println(controllerCount);
-    }
-    
-    // Custom methods
-    unsigned long getFrameCount() const { return frameCount; }
-    float getAverageFPS() const {
-        if (frameCount > 0) {
-            return frameCount / (millis() / 1000.0f);
-        }
-        return 0.0f;
-    }
-
-protected:
-    unsigned long frameCount;
-    unsigned long lastStatsTime;
-    
-    void printStatistics() {
-        Serial.println("=== Custom Loop Statistics ===");
-        Serial.print("Frame Count: ");
-        Serial.println(frameCount);
-        Serial.print("Average FPS: ");
-        Serial.println(getAverageFPS());
-        Serial.print("Current FPS: ");
-        Serial.println(getFPS());
-        Serial.print("Controllers: ");
-        Serial.println(controllerCount);
-        Serial.println("=============================");
-    }
-};
-
-// Create custom instances
-CustomNeoController customController(LED_COUNT, LED_PIN, LED_TYPE);
-CustomNeoLoop customLoop;
+// Animation handles for management
+NeoAnimationHandle waveHandle;
+NeoAnimationHandle colorHandle1;
+NeoAnimationHandle colorHandle2;
 
 void setup() {
+    // Initialize serial communication
     Serial.begin(115200);
+    delay(2000); // Give time for serial to initialize
+    Serial.println("NeoLED Advanced Animation Blending Demo");
+    
+    // Register controller with NeoLoop
+    neoLoop.registerController(&controller);
+    
+    // Initialize NeoLoop (will also initialize registered controllers)
+    neoLoop.begin();
+    
+    Serial.println("NeoController initialized!");
+    Serial.print("Pin: ");
+    Serial.println(LED_PIN);
+    Serial.print("LEDs: ");
+    Serial.println(LED_COUNT);
+    
+    // Start with a wave animation
+    startWaveAnimation();
+    
     delay(2000);
-    Serial.println("NeoLED Custom Controller Example");
-    Serial.println("Demonstrating class extension capabilities");
     
-    // Register controller with custom loop
-    customLoop.registerController(&customController);
+    // Add first color transition
+    startColorTransition1();
     
-    // Initialize custom loop
-    customLoop.begin();
+    delay(3000);
     
-    // Configure custom controller
-    customController.setAnimation(AnimationType::ColorTransitionAnimation);
-    customController.setPlayRate(0.5f);
-    customController.setLoop(true);
-    customController.enableAutoBrightness(true);
+    // Add second color transition
+    startColorTransition2();
+}
+
+void startWaveAnimation() {
+    JsonDocument waveData;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    waveData[JsonKeys::Animation::Wave::LENGTH] = 2; // Longer wave
     
-    // Configure animation with JSON
-    JsonDocument doc;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
-    doc[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
+    waveHandle = controller.play(AnimationType::Wave, waveData);
     
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 255;
-    doc[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 0;
+    if (waveHandle.isValid()) {
+        Serial.println("Wave animation started!");
+    } else {
+        Serial.println("Failed to start wave animation!");
+    }
+}
+
+void startColorTransition1() {
+    JsonDocument colorData;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 0;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 255;
     
-    customController.setAnimationData(doc);
-    customController.play();
+    colorHandle1 = controller.play(AnimationType::ColorTransitionAnimation, colorData);
     
-    Serial.println("Custom controller setup complete!");
+    if (colorHandle1.isValid()) {
+        Serial.println("First color transition animation added!");
+    } else {
+        Serial.println("Failed to start first color transition animation!");
+    }
+}
+
+void startColorTransition2() {
+    JsonDocument colorData;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 0;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 255;
+    colorData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 255;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 255;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 255;
+    colorData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 0;
+    
+    colorHandle2 = controller.play(AnimationType::ColorTransitionAnimation, colorData);
+    
+    if (colorHandle2.isValid()) {
+        Serial.println("Second color transition animation added!");
+        Serial.println("Now you should see all three animations blending together!");
+    } else {
+        Serial.println("Failed to start second color transition animation!");
+    }
 }
 
 void loop() {
-    // Update custom loop (handles all registered controllers)
-    customLoop.update();
+    // Update NeoLoop (automatically updates all registered controllers)
+    neoLoop.update();
     
-    // Example: Toggle auto-brightness every 10 seconds
-    static unsigned long lastToggle = 0;
-    if (millis() - lastToggle > 10000) {
-        bool currentState = customController.isAutoBrightnessEnabled();
-        customController.enableAutoBrightness(!currentState);
-        Serial.print("Auto-brightness ");
-        Serial.println(currentState ? "disabled" : "enabled");
-        lastToggle = millis();
+    // Print status every 3 seconds
+    static unsigned long lastLog = 0;
+    if (millis() - lastLog > 3000) {
+        Serial.print("NeoController running - LEDs: ");
+        Serial.print(LED_COUNT);
+        Serial.print(", Pin: ");
+        Serial.print(LED_PIN);
+        Serial.print(", FPS: ");
+        Serial.print(neoLoop.getFPS());
+        Serial.print(", Controller Initialized: ");
+        Serial.println(controller.isInitialized());
+        lastLog = millis();
+    }
+    
+    // Demo: Stop and restart animations periodically
+    static unsigned long lastDemo = 0;
+    static bool demoPhase = false;
+    if (millis() - lastDemo > 10000) { // Every 10 seconds
+        if (!demoPhase) {
+            // Stop the first color transition
+            controller.stop(colorHandle1);
+            Serial.println("Stopped first color transition animation");
+            demoPhase = true;
+        } else {
+            // Restart the first color transition
+            startColorTransition1();
+            Serial.println("Restarted first color transition animation");
+            demoPhase = false;
+        }
+        lastDemo = millis();
     }
     
     // Small delay to prevent CPU overload

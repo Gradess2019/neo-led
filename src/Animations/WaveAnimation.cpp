@@ -2,31 +2,35 @@
 #include "NeoLED/NeoTypes.h"
 #include <cmath>
 
-WaveAnimation::WaveAnimation()
-    : NeoAnimation(1.0f), waveColor(Adafruit_NeoPixel::Color(255, 255, 255)), waveLength(1) {
+template<uint16_t MAX_PIXELS>
+WaveAnimation<MAX_PIXELS>::WaveAnimation()
+    : NeoAnimation<MAX_PIXELS>(1.0f), waveColor(0x00FFFFFF), waveLength(1) {
     // Default length is 1.0f (1 second) from NeoAnimation
     // Default color is white, wave length is 1 pixel
 }
 
-WaveAnimation::~WaveAnimation() {
+template<uint16_t MAX_PIXELS>
+WaveAnimation<MAX_PIXELS>::~WaveAnimation() {
     // Nothing to clean up
 }
 
-void WaveAnimation::begin() {
-    NeoAnimation::begin(); // Call base class begin
+template<uint16_t MAX_PIXELS>
+void WaveAnimation<MAX_PIXELS>::begin() {
+    NeoAnimation<MAX_PIXELS>::begin(); // Call base class begin
 }
 
-void WaveAnimation::updateAnimation(Adafruit_NeoPixel& strip) {
-    if (!isInitialized) return;
+template<uint16_t MAX_PIXELS>
+void WaveAnimation<MAX_PIXELS>::updateAnimation(NeoBuffer<MAX_PIXELS>& outBuffer) {
+    if (!this->isInitialized) return;
 
     // Calculate progress (0.0 to 1.0) within the animation length
-    float progress = currentTime / length;
+    float progress = this->currentTime / this->length;
 
     // Clamp progress to [0, 1]
     if (progress < 0.0f) progress = 0.0f;
     if (progress > 1.0f) progress = 1.0f;
 
-    int totalPixels = strip.numPixels();
+    int totalPixels = this->pixelCount;
     
     // Create virtual pixel count with padding on both sides
     int virtualPixelCount = totalPixels + waveLength * 2;
@@ -65,16 +69,21 @@ void WaveAnimation::updateAnimation(Adafruit_NeoPixel& strip) {
         uint8_t b = (uint8_t)(waveB * brightness);
         
         // Set pixel color
-        strip.setPixelColor(i, strip.Color(r, g, b));
+        uint32_t pixelColor = (r << 16) | (g << 8) | b;
+        outBuffer.setPixel(i, pixelColor);
     }
 }
 
-void WaveAnimation::finish(Adafruit_NeoPixel& strip) {
+template<uint16_t MAX_PIXELS>
+void WaveAnimation<MAX_PIXELS>::finish(NeoBuffer<MAX_PIXELS>& outBuffer) {
     // Wave has passed - clear all pixels
-    strip.clear();
+    for (uint16_t i = 0; i < this->pixelCount; i++) {
+        outBuffer.setPixel(i, 0);
+    }
 }
 
-void WaveAnimation::setData(JsonDocument& data) {
+template<uint16_t MAX_PIXELS>
+void WaveAnimation<MAX_PIXELS>::setData(JsonDocument& data) {
     // Parse JSON data for WaveAnimation
     if (data.containsKey(JsonKeys::Animation::Wave::COLOR)) {
         JsonObject colorObj = data[JsonKeys::Animation::Wave::COLOR];
@@ -84,7 +93,7 @@ void WaveAnimation::setData(JsonDocument& data) {
             uint8_t r = colorObj[JsonKeys::Color::RED];
             uint8_t g = colorObj[JsonKeys::Color::GREEN];
             uint8_t b = colorObj[JsonKeys::Color::BLUE];
-            waveColor = Adafruit_NeoPixel::Color(r, g, b);
+            waveColor = (r << 16) | (g << 8) | b;
         }
     }
     

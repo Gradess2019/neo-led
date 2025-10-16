@@ -4,8 +4,9 @@
 #include <Arduino.h>
 
 // Forward declaration
-class NeoController;
+template<uint16_t MAX_PIXELS> class NeoController;
 
+template<uint16_t MAX_PIXELS = 256>
 class NeoLoop {
 public:
     NeoLoop();
@@ -14,8 +15,8 @@ public:
     virtual void begin();
     virtual void update();
     
-    virtual void registerController(NeoController* controller);
-    virtual void unregisterController(NeoController* controller);
+    virtual void registerController(NeoController<MAX_PIXELS>* controller);
+    virtual void unregisterController(NeoController<MAX_PIXELS>* controller);
     
     float getDeltaTime() const { return deltaTime; }
     virtual float getFPS() const;
@@ -28,7 +29,7 @@ protected:
     
     // Simple array to store controller pointers
     static const int MAX_CONTROLLERS = 8;
-    NeoController* controllers[MAX_CONTROLLERS];
+    NeoController<MAX_PIXELS>* controllers[MAX_CONTROLLERS];
     int controllerCount;
 };
 

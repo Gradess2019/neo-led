@@ -4,25 +4,28 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include <ArduinoJson.h>
+#include "NeoLED/Core/NeoBuffer.h"
+#include "NeoLED/Core/NeoBlendMode.h"
 
+template<uint16_t MAX_PIXELS>
 class NeoAnimation {
 public:
     NeoAnimation();
     virtual ~NeoAnimation();
 
     virtual void begin();
-    virtual void update(Adafruit_NeoPixel& strip, float deltaTime);
-    virtual void finish(Adafruit_NeoPixel& strip);
+    virtual void render(float deltaTime, NeoBuffer<MAX_PIXELS>& outBuffer);
+    virtual void finish(NeoBuffer<MAX_PIXELS>& outBuffer);
+    virtual void play(uint16_t pixelCount, JsonDocument& data);
     virtual void setData(JsonDocument& data);
 
     // Pure virtual method for derived classes to implement
-    virtual void updateAnimation(Adafruit_NeoPixel& strip) = 0;
+    virtual void updateAnimation(NeoBuffer<MAX_PIXELS>& outBuffer) = 0;
 
     // Timing and control methods
     virtual void setPlayRate(float rate);
     virtual void setLoop(bool loop);
     virtual void setReverse(bool reverse);
-    virtual void play();
     virtual void pause();
     virtual void stop();
     virtual void reset();
@@ -34,6 +37,8 @@ public:
     bool isPlaying() const { return isActive; }
     bool isLooping() const { return loopEnabled; }
     bool isReversed() const { return reverseEnabled; }
+    NeoBlendMode getBlendMode() const { return blendMode; }
+    uint16_t getPixelCount() const { return pixelCount; }
 
 protected:
     NeoAnimation(float length);
@@ -48,6 +53,10 @@ protected:
     bool isActive;
     bool loopEnabled;
     bool reverseEnabled;
+    
+    // New properties for blending system
+    NeoBlendMode blendMode;
+    uint16_t pixelCount;
 };
 
 #endif // NEOANIMATION_H

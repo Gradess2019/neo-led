@@ -1,7 +1,8 @@
 #include "NeoLED/Core/NeoLoop.h"
 #include "NeoLED/Core/NeoController.h"
 
-NeoLoop::NeoLoop() {
+template<uint16_t MAX_PIXELS>
+NeoLoop<MAX_PIXELS>::NeoLoop() {
     lastUpdateTime = 0;
     deltaTime = 0.0f;
     isInitialized = false;
@@ -13,11 +14,13 @@ NeoLoop::NeoLoop() {
     }
 }
 
-NeoLoop::~NeoLoop() {
+template<uint16_t MAX_PIXELS>
+NeoLoop<MAX_PIXELS>::~NeoLoop() {
     // Nothing to clean up
 }
 
-void NeoLoop::begin() {
+template<uint16_t MAX_PIXELS>
+void NeoLoop<MAX_PIXELS>::begin() {
     isInitialized = true;
     lastUpdateTime = millis();
     
@@ -29,7 +32,8 @@ void NeoLoop::begin() {
     }
 }
 
-void NeoLoop::update() {
+template<uint16_t MAX_PIXELS>
+void NeoLoop<MAX_PIXELS>::update() {
     if (!isInitialized) {
         return;
     }
@@ -53,7 +57,8 @@ void NeoLoop::update() {
     }
 }
 
-void NeoLoop::registerController(NeoController* controller) {
+template<uint16_t MAX_PIXELS>
+void NeoLoop<MAX_PIXELS>::registerController(NeoController<MAX_PIXELS>* controller) {
     if (controllerCount < MAX_CONTROLLERS && controller != nullptr) {
         controllers[controllerCount] = controller;
         controllerCount++;
@@ -65,11 +70,12 @@ void NeoLoop::registerController(NeoController* controller) {
     }
 }
 
-void NeoLoop::unregisterController(NeoController* controller) {
+template<uint16_t MAX_PIXELS>
+void NeoLoop<MAX_PIXELS>::unregisterController(NeoController<MAX_PIXELS>* controller) {
     for (int i = 0; i < controllerCount; i++) {
         if (controllers[i] == controller) {
             // Stop the controller before removing it
-            controller->stop();
+            controller->stopAll();
             
             // Shift remaining controllers down
             for (int j = i; j < controllerCount - 1; j++) {
@@ -82,7 +88,8 @@ void NeoLoop::unregisterController(NeoController* controller) {
     }
 }
 
-float NeoLoop::getFPS() const {
+template<uint16_t MAX_PIXELS>
+float NeoLoop<MAX_PIXELS>::getFPS() const {
     if (deltaTime > 0.0f) {
         return 1000.0f / deltaTime;
     }

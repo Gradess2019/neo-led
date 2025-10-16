@@ -1,20 +1,20 @@
 #include <Arduino.h>
-#include "NeoLED/Core/NeoController.h"
-#include "NeoLED/Core/NeoLoop.h"
+#include "NeoLED.h"
 
 // LED strip configuration
 #define LED_PIN 3
 #define LED_COUNT 3
+#define MAX_PIXELS 256
 
-// Create NeoController and NeoLoop
-NeoController controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
-NeoLoop neoLoop;
+// Create NeoController and NeoLoop with template parameters
+NeoController<MAX_PIXELS> controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
+NeoLoop<MAX_PIXELS> neoLoop;
 
 void setup() {
     // Initialize serial communication
     Serial.begin(115200);
     delay(2000); // Give time for serial to initialize
-    Serial.println("NeoLED Test Program");
+    Serial.println("NeoLED Animation Blending Demo");
     
     // Register controller with NeoLoop
     neoLoop.registerController(&controller);
@@ -28,25 +28,15 @@ void setup() {
     Serial.print("LEDs: ");
     Serial.println(LED_COUNT);
     
-    // Set up wave animation
-    controller.setAnimation(AnimationType::Wave);
+    // Create animation data
+    JsonDocument waveData;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    waveData[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
-    // Set wave properties using JSON
-    JsonDocument doc;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
-    doc[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
-    controller.setAnimationData(doc);
-    
-    // Set playrate and start the animation
-    controller.setPlayRate(0.5f);
-    controller.setLoop(true);
-    controller.setReverse(false);
-    controller.play();
-    
-    Serial.println("Wave animation started!");
-    Serial.println("Animation should create a green wave effect across the LEDs");
+    // Play wave animation
+    NeoAnimationHandle waveHandle = controller.play(AnimationType::Wave, waveData);
 }
 
 void loop() {
@@ -62,12 +52,8 @@ void loop() {
         Serial.print(LED_PIN);
         Serial.print(", FPS: ");
         Serial.print(neoLoop.getFPS());
-        Serial.print(", Playing: ");
-        Serial.print(controller.isPlaying());
-        Serial.print(", Current Time: ");
-        Serial.print(controller.getCurrentTime());
-        Serial.print(", Animation Type: ");
-        Serial.println((int)controller.getCurrentAnimationType());
+        Serial.print(", Controller Initialized: ");
+        Serial.println(controller.isInitialized());
         lastLog = millis();
     }
     
