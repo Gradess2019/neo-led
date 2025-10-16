@@ -21,6 +21,11 @@ struct NeoAnimationHandle {
     bool operator!=(const NeoAnimationHandle& other) const {
         return !(*this == other);
     }
+    
+    // Default invalid handle
+    static NeoAnimationHandle invalid() {
+        return {0xFF, 0};
+    }
 };
 
 #endif // NEOANIMATIONHANDLE_H

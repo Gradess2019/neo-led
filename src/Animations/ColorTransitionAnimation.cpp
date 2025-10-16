@@ -1,38 +1,33 @@
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/NeoTypes.h"
 
-template<uint16_t MAX_PIXELS>
-ColorTransitionAnimation<MAX_PIXELS>::ColorTransitionAnimation() 
-    : NeoAnimation<MAX_PIXELS>(1.0f), startColor(0), endColor(0) {
+ColorTransitionAnimation::ColorTransitionAnimation() : NeoAnimation(1.0f) {
+    startColor = 0;
+    endColor = 0;
 }
 
-template<uint16_t MAX_PIXELS>
-ColorTransitionAnimation<MAX_PIXELS>::~ColorTransitionAnimation() {
+ColorTransitionAnimation::~ColorTransitionAnimation() {
     // Nothing to clean up
 }
 
-template<uint16_t MAX_PIXELS>
-void ColorTransitionAnimation<MAX_PIXELS>::begin() {
-    NeoAnimation<MAX_PIXELS>::begin();
+void ColorTransitionAnimation::begin() {
+    NeoAnimation::begin();
 }
 
-template<uint16_t MAX_PIXELS>
-void ColorTransitionAnimation<MAX_PIXELS>::updateAnimation(NeoBuffer<MAX_PIXELS>& outBuffer) {
+void ColorTransitionAnimation::updateAnimation(NeoBuffer& outBuffer) {
     if (!this->isInitialized) return;
-
-    // Calculate progress (0.0 to 1.0) within the animation length
+    
     float progress = this->currentTime / this->length;
     
     // Clamp progress to [0, 1]
     if (progress < 0.0f) progress = 0.0f;
     if (progress > 1.0f) progress = 1.0f;
-
-    // Extract RGB components from start color (Adafruit_NeoPixel format)
+    
+    // Extract RGB components from start and end colors
     uint8_t startR = (startColor >> 16) & 0xFF;
     uint8_t startG = (startColor >> 8) & 0xFF;
     uint8_t startB = startColor & 0xFF;
-
-    // Extract RGB components from end color (Adafruit_NeoPixel format)
+    
     uint8_t endR = (endColor >> 16) & 0xFF;
     uint8_t endG = (endColor >> 8) & 0xFF;
     uint8_t endB = endColor & 0xFF;
@@ -44,22 +39,24 @@ void ColorTransitionAnimation<MAX_PIXELS>::updateAnimation(NeoBuffer<MAX_PIXELS>
 
     // Set all LEDs to the current color
     uint32_t currentColor = (currentR << 16) | (currentG << 8) | currentB;
+    
+    // Apply to all pixels
     for (uint16_t i = 0; i < this->pixelCount; i++) {
         outBuffer.setPixel(i, currentColor);
     }
 }
 
-template<uint16_t MAX_PIXELS>
-void ColorTransitionAnimation<MAX_PIXELS>::finish(NeoBuffer<MAX_PIXELS>& outBuffer) {
-    // Ensure the final frame (end color) is applied
+void ColorTransitionAnimation::finish(NeoBuffer& outBuffer) {
+    if (!this->isInitialized) return;
+    
+    // Set all pixels to the end color
     for (uint16_t i = 0; i < this->pixelCount; i++) {
         outBuffer.setPixel(i, endColor);
     }
 }
 
-template<uint16_t MAX_PIXELS>
-void ColorTransitionAnimation<MAX_PIXELS>::setData(JsonDocument& data) {
-    // Parse JSON data for ColorTransitionAnimation
+void ColorTransitionAnimation::setData(JsonDocument& data) {
+    // Extract start color
     if (data.containsKey(JsonKeys::Animation::ColorTransition::START_COLOR)) {
         JsonObject startColorObj = data[JsonKeys::Animation::ColorTransition::START_COLOR];
         if (startColorObj.containsKey(JsonKeys::Color::RED) && 
@@ -72,6 +69,7 @@ void ColorTransitionAnimation<MAX_PIXELS>::setData(JsonDocument& data) {
         }
     }
     
+    // Extract end color
     if (data.containsKey(JsonKeys::Animation::ColorTransition::END_COLOR)) {
         JsonObject endColorObj = data[JsonKeys::Animation::ColorTransition::END_COLOR];
         if (endColorObj.containsKey(JsonKeys::Color::RED) && 

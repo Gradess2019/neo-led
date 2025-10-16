@@ -10,8 +10,8 @@
 #include "NeoLED/Core/NeoAnimationHandle.h"
 #include "NeoLED/Core/NeoBuffer.h"
 #include "NeoLED/NeoTypes.h"
+#include "NeoLED/NeoConstants.h"
 
-template<uint16_t MAX_PIXELS = 256>
 class NeoController {
 public:
     NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type = NEO_GRB + NEO_KHZ800);
@@ -39,21 +39,20 @@ protected:
     uint16_t pixelCount;
     
     // Animation pool and management
-    static const uint8_t MAX_ANIMATIONS = 4;
-    NeoAnimation<MAX_PIXELS>* animationPool[MAX_ANIMATIONS];
-    uint16_t generationTable[MAX_ANIMATIONS];
-    bool activeSlots[MAX_ANIMATIONS];
+    NeoAnimation* animationPool[NEO_MAX_ANIMATIONS];
+    uint16_t generationTable[NEO_MAX_ANIMATIONS];
+    bool activeSlots[NEO_MAX_ANIMATIONS];
     uint16_t nextGeneration;
     
     // Blending system
-    NeoMixer<MAX_PIXELS> mixer;
-    NeoBuffer<MAX_PIXELS> scratchBuffers[MAX_ANIMATIONS];
+    NeoMixer mixer;
+    NeoBuffer scratchBuffers[NEO_MAX_ANIMATIONS];
     
     // Static animation objects - no dynamic allocation
-    ColorTransitionAnimation<MAX_PIXELS> colorTransitionAnim;
-    WaveAnimation<MAX_PIXELS> waveAnim;
+    ColorTransitionAnimation colorTransitionAnim;
+    WaveAnimation waveAnim;
     
-    virtual NeoAnimation<MAX_PIXELS>* createAnimation(AnimationType type);
+    virtual NeoAnimation* createAnimation(AnimationType type);
     virtual uint8_t findFreeSlot();
     virtual void freeSlot(uint8_t slotIndex);
 };

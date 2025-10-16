@@ -7,20 +7,19 @@
 #include "NeoLED/Core/NeoBuffer.h"
 #include "NeoLED/Core/NeoBlendMode.h"
 
-template<uint16_t MAX_PIXELS>
 class NeoAnimation {
 public:
     NeoAnimation();
     virtual ~NeoAnimation();
 
     virtual void begin();
-    virtual void render(float deltaTime, NeoBuffer<MAX_PIXELS>& outBuffer);
-    virtual void finish(NeoBuffer<MAX_PIXELS>& outBuffer);
+    virtual void render(float deltaTime, NeoBuffer& outBuffer);
+    virtual void finish(NeoBuffer& outBuffer);
     virtual void play(uint16_t pixelCount, JsonDocument& data);
     virtual void setData(JsonDocument& data);
 
     // Pure virtual method for derived classes to implement
-    virtual void updateAnimation(NeoBuffer<MAX_PIXELS>& outBuffer) = 0;
+    virtual void updateAnimation(NeoBuffer& outBuffer) = 0;
 
     // Timing and control methods
     virtual void setPlayRate(float rate);

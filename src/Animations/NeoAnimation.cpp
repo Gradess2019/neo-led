@@ -1,7 +1,6 @@
 #include "NeoLED/Animations/NeoAnimation.h"
 
-template<uint16_t MAX_PIXELS>
-NeoAnimation<MAX_PIXELS>::NeoAnimation() : length(1.0f) {
+NeoAnimation::NeoAnimation() : length(1.0f) {
     isInitialized = false;
     currentTime = 0.0f;
     playRate = 1.0f;
@@ -12,8 +11,7 @@ NeoAnimation<MAX_PIXELS>::NeoAnimation() : length(1.0f) {
     pixelCount = 0;
 }
 
-template<uint16_t MAX_PIXELS>
-NeoAnimation<MAX_PIXELS>::NeoAnimation(float length) : length(length) {
+NeoAnimation::NeoAnimation(float length) : length(length) {
     isInitialized = false;
     currentTime = 0.0f;
     playRate = 1.0f;
@@ -24,18 +22,15 @@ NeoAnimation<MAX_PIXELS>::NeoAnimation(float length) : length(length) {
     pixelCount = 0;
 }
 
-template<uint16_t MAX_PIXELS>
-NeoAnimation<MAX_PIXELS>::~NeoAnimation() {
+NeoAnimation::~NeoAnimation() {
     // Nothing to clean up
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::begin() {
+void NeoAnimation::begin() {
     isInitialized = true;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::render(float deltaTime, NeoBuffer<MAX_PIXELS>& outBuffer) {
+void NeoAnimation::render(float deltaTime, NeoBuffer& outBuffer) {
     if (!isInitialized || !isActive) {
         return;
     }
@@ -83,37 +78,31 @@ void NeoAnimation<MAX_PIXELS>::render(float deltaTime, NeoBuffer<MAX_PIXELS>& ou
     updateAnimation(outBuffer);
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::finish(NeoBuffer<MAX_PIXELS>& outBuffer) {
+void NeoAnimation::finish(NeoBuffer& outBuffer) {
     // Base implementation - does nothing
     // Derived classes should override this method to ensure final frame is applied
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::play(uint16_t pixelCount, JsonDocument& data) {
+void NeoAnimation::play(uint16_t pixelCount, JsonDocument& data) {
     this->pixelCount = pixelCount;
     this->setData(data);
     isActive = true;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::setData(JsonDocument& data) {
+void NeoAnimation::setData(JsonDocument& data) {
     // Base implementation - does nothing
     // Derived classes should override this method to handle their specific data
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::setPlayRate(float rate) {
+void NeoAnimation::setPlayRate(float rate) {
     playRate = rate;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::setLoop(bool loop) {
+void NeoAnimation::setLoop(bool loop) {
     loopEnabled = loop;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::setReverse(bool reverse) {
+void NeoAnimation::setReverse(bool reverse) {
     reverseEnabled = reverse;
     
     // If switching to reverse and not currently playing, start from the end
@@ -122,19 +111,16 @@ void NeoAnimation<MAX_PIXELS>::setReverse(bool reverse) {
     }
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::pause() {
+void NeoAnimation::pause() {
     isActive = false;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::stop() {
+void NeoAnimation::stop() {
     isActive = false;
     currentTime = 0.0f;
 }
 
-template<uint16_t MAX_PIXELS>
-void NeoAnimation<MAX_PIXELS>::reset() {
+void NeoAnimation::reset() {
     isActive = false;
     currentTime = 0.0f;
 }

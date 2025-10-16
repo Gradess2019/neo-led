@@ -3,15 +3,14 @@
 
 #include "NeoLED/Animations/NeoAnimation.h"
 
-template<uint16_t MAX_PIXELS>
-class WaveAnimation : public NeoAnimation<MAX_PIXELS> {
+class WaveAnimation : public NeoAnimation {
 public:
     WaveAnimation();
     virtual ~WaveAnimation();
 
     virtual void begin() override;
-    virtual void updateAnimation(NeoBuffer<MAX_PIXELS>& outBuffer) override;
-    virtual void finish(NeoBuffer<MAX_PIXELS>& outBuffer) override;
+    virtual void updateAnimation(NeoBuffer& outBuffer) override;
+    virtual void finish(NeoBuffer& outBuffer) override;
     virtual void setData(JsonDocument& data) override;
 
     void setColor(uint32_t color) { waveColor = color; }
