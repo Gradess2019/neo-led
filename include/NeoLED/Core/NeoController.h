@@ -9,6 +9,8 @@
 #include "NeoLED/Core/NeoMixer.h"
 #include "NeoLED/Core/NeoAnimationHandle.h"
 #include "NeoLED/Core/NeoBuffer.h"
+#include "NeoLED/Core/NeoColorCorrection.h"
+#include "NeoLED/Core/NeoSimpleColorCorrection.h"
 #include "NeoLED/NeoTypes.h"
 #include "NeoLED/NeoConstants.h"
 
@@ -32,6 +34,10 @@ public:
 
     uint16_t getPixelCount() const { return pixelCount; }
     bool isInitialized() const { return isInitializedFlag; }
+    
+    // Color correction methods
+    void setColorCorrection(NeoColorCorrection* correction);
+    void resetColorCorrection();
 
 protected:
     Adafruit_NeoPixel strip;
@@ -51,6 +57,10 @@ protected:
     // Static animation objects - no dynamic allocation
     ColorTransitionAnimation colorTransitionAnim;
     WaveAnimation waveAnim;
+    
+    // Color correction
+    NeoColorCorrection* colorCorrection;
+    NeoSimpleColorCorrection defaultColorCorrection;
     
     virtual NeoAnimation* createAnimation(AnimationType type);
     virtual uint8_t findFreeSlot();

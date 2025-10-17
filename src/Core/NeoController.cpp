@@ -2,7 +2,11 @@
 #include <ArduinoJson.h>
 
 NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-    : strip(numPixels, pin, type), pixelCount(numPixels), isInitializedFlag(false), nextGeneration(1) {
+    : strip(numPixels, pin, type), pixelCount(numPixels), isInitializedFlag(false), nextGeneration(1),
+      defaultColorCorrection(255, 255, 255) {
+    
+    // Initialize color correction
+    colorCorrection = &defaultColorCorrection;
     
     // Initialize animation pool
     for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
@@ -53,7 +57,7 @@ void NeoController::update(float deltaTime) {
     // Apply final result to NeoPixel strip
     const NeoBuffer& finalBuffer = mixer.getFinalBuffer();
     for (uint16_t i = 0; i < pixelCount; i++) {
-        strip.setPixelColor(i, finalBuffer.getPixel(i));
+        strip.setPixelColor(i, colorCorrection->correctColor(finalBuffer.getPixel(i)));
     }
     strip.show();
 }
@@ -155,4 +159,14 @@ void NeoController::freeSlot(uint8_t slotIndex) {
         activeSlots[slotIndex] = false;
         generationTable[slotIndex] = 0;
     }
+}
+
+void NeoController::setColorCorrection(NeoColorCorrection* correction) {
+    if (correction != nullptr) {
+        colorCorrection = correction;
+    }
+}
+
+void NeoController::resetColorCorrection() {
+    colorCorrection = &defaultColorCorrection;
 }

@@ -25,9 +25,9 @@ void setup() {
     
     // Create animation data
     JsonDocument waveData;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 255;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
     waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 255;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
     waveData[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
     // Play wave animation
@@ -38,9 +38,9 @@ void setup() {
     colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
     colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
 
-    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 255;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
     colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 0;
-    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 0;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 255;
 
     NeoAnimationHandle colorTransitionHandle = controller.play(AnimationType::ColorTransitionAnimation, colorTransitionData);
 }

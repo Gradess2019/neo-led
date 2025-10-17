@@ -14,6 +14,8 @@
 #include "NeoLED/Core/NeoBuffer.h"
 #include "NeoLED/Core/NeoBlendMode.h"
 #include "NeoLED/Core/NeoAnimationHandle.h"
+#include "NeoLED/Core/NeoColorCorrection.h"
+#include "NeoLED/Core/NeoSimpleColorCorrection.h"
 
 // Animation classes
 #include "NeoLED/Animations/NeoAnimation.h"
