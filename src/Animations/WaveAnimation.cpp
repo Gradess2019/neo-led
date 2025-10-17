@@ -2,7 +2,7 @@
 #include "NeoLED/NeoTypes.h"
 #include <math.h>
 
-WaveAnimation::WaveAnimation() : NeoAnimation(2.0f) {
+WaveAnimation::WaveAnimation() : NeoAnimation(1.0f) {
     waveColor = 0x00FF00; // Default green
     waveLength = 3;
 }

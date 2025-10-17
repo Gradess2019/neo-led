@@ -38,6 +38,12 @@ public:
     // Color correction methods
     void setColorCorrection(NeoColorCorrection* correction);
     void resetColorCorrection();
+    
+    // Animation control methods
+    void setPlayRate(NeoAnimationHandle handle, float rate);
+    void setLoop(NeoAnimationHandle handle, bool loop);
+    void setReverse(NeoAnimationHandle handle, bool reverse);
+    void setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode);
 
 protected:
     Adafruit_NeoPixel strip;

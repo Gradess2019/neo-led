@@ -1,4 +1,5 @@
 #include "NeoLED/Animations/NeoAnimation.h"
+#include "NeoLED/NeoUtils.h"
 
 NeoAnimation::NeoAnimation() : length(1.0f) {
     isInitialized = false;
@@ -84,8 +85,32 @@ void NeoAnimation::finish(NeoBuffer& outBuffer) {
 }
 
 void NeoAnimation::play(uint16_t pixelCount, JsonDocument& data) {
+    // print data
+    Serial.println("Data: ");
+    serializeJson(data, Serial);
+    Serial.println();
+    
     this->pixelCount = pixelCount;
     this->setData(data);
+    
+    // Read control parameters from JSON
+    if (data.containsKey(JsonKeys::Animation::Controls::PLAY_RATE)) {
+        setPlayRate(data[JsonKeys::Animation::Controls::PLAY_RATE].as<float>());
+    }
+    
+    if (data.containsKey(JsonKeys::Animation::Controls::LOOP)) {
+        setLoop(data[JsonKeys::Animation::Controls::LOOP].as<bool>());
+    }
+    
+    if (data.containsKey(JsonKeys::Animation::Controls::REVERSE)) {
+        setReverse(data[JsonKeys::Animation::Controls::REVERSE].as<bool>());
+    }
+    
+    if (data.containsKey(JsonKeys::Animation::Controls::BLEND_MODE)) {
+        const char* blendModeStr = data[JsonKeys::Animation::Controls::BLEND_MODE].as<const char*>();
+        setBlendMode(NeoUtils::parseBlendMode(blendModeStr));
+    }
+    
     isActive = true;
 }
 
@@ -109,6 +134,10 @@ void NeoAnimation::setReverse(bool reverse) {
     if (reverse && !isActive) {
         currentTime = length;
     }
+}
+
+void NeoAnimation::setBlendMode(NeoBlendMode mode) {
+    blendMode = mode;
 }
 
 void NeoAnimation::pause() {

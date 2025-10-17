@@ -23,12 +23,18 @@ void setup() {
     Serial.print("LEDs: ");
     Serial.println(LED_COUNT);
     
-    // Set up wave animation data
+    // Set up wave animation data with control parameters
     JsonDocument waveData;
     waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
     waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
     waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
     waveData[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
+    
+    // Add control parameters via JSON
+    waveData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.8f;  // Slightly slower
+    waveData[JsonKeys::Animation::Controls::LOOP] = true;       // Loop the animation
+    waveData[JsonKeys::Animation::Controls::REVERSE] = false;   // Normal direction
+    waveData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
     
     // Play wave animation
     NeoAnimationHandle waveHandle = controller.play(AnimationType::Wave, waveData);

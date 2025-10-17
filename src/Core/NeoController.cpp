@@ -80,7 +80,6 @@ NeoAnimationHandle NeoController::play(AnimationType type, JsonDocument& data) {
     // Configure animation
     animation->begin();
     animation->play(pixelCount, data);
-    animation->setLoop(true);
     
     // Store in pool
     animationPool[slotIndex] = animation;
@@ -169,4 +168,48 @@ void NeoController::setColorCorrection(NeoColorCorrection* correction) {
 
 void NeoController::resetColorCorrection() {
     colorCorrection = &defaultColorCorrection;
+}
+
+void NeoController::setPlayRate(NeoAnimationHandle handle, float rate) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (activeSlots[slotIndex] && generationTable[slotIndex] == handle.generation) {
+        if (animationPool[slotIndex] != nullptr) {
+            animationPool[slotIndex]->setPlayRate(rate);
+        }
+    }
+}
+
+void NeoController::setLoop(NeoAnimationHandle handle, bool loop) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (activeSlots[slotIndex] && generationTable[slotIndex] == handle.generation) {
+        if (animationPool[slotIndex] != nullptr) {
+            animationPool[slotIndex]->setLoop(loop);
+        }
+    }
+}
+
+void NeoController::setReverse(NeoAnimationHandle handle, bool reverse) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (activeSlots[slotIndex] && generationTable[slotIndex] == handle.generation) {
+        if (animationPool[slotIndex] != nullptr) {
+            animationPool[slotIndex]->setReverse(reverse);
+        }
+    }
+}
+
+void NeoController::setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (activeSlots[slotIndex] && generationTable[slotIndex] == handle.generation) {
+        if (animationPool[slotIndex] != nullptr) {
+            animationPool[slotIndex]->setBlendMode(mode);
+        }
+    }
 }

@@ -25,6 +25,7 @@ public:
     virtual void setPlayRate(float rate);
     virtual void setLoop(bool loop);
     virtual void setReverse(bool reverse);
+    virtual void setBlendMode(NeoBlendMode mode);
     virtual void pause();
     virtual void stop();
     virtual void reset();

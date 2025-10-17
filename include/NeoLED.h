@@ -16,6 +16,7 @@
 #include "NeoLED/Core/NeoAnimationHandle.h"
 #include "NeoLED/Core/NeoColorCorrection.h"
 #include "NeoLED/Core/NeoSimpleColorCorrection.h"
+#include "NeoLED/NeoUtils.h"
 
 // Animation classes
 #include "NeoLED/Animations/NeoAnimation.h"
