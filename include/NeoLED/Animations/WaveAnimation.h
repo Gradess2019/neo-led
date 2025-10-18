@@ -1,16 +1,16 @@
 #ifndef WAVEANIMATION_H
 #define WAVEANIMATION_H
 
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 
-class WaveAnimation : public BaseAnimation {
+class WaveAnimation : public NeoAnimation {
 public:
     WaveAnimation();
     virtual ~WaveAnimation();
 
     virtual void begin() override;
-    virtual void update(Adafruit_NeoPixel& strip, float currentTime) override;
-    virtual void finish(Adafruit_NeoPixel& strip) override;
+    virtual void updateAnimation(NeoBuffer& outBuffer) override;
+    virtual void finish(NeoBuffer& outBuffer) override;
     virtual void setData(JsonDocument& data) override;
 
     void setColor(uint32_t color) { waveColor = color; }

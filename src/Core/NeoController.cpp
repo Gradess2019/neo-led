@@ -1,136 +1,130 @@
 #include "NeoLED/Core/NeoController.h"
+#include <ArduinoJson.h>
 
 NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-    : strip(numPixels, pin, type), colorTransitionAnim(), waveAnim() {
-    currentAnimation = nullptr;
-    currentAnimationType = AnimationType::None;
-    currentTime = 0.0f;
-    playRate = 1.0f;
-    isActive = false;
-    isInitialized = false;
-    loopEnabled = false;
-    reverseEnabled = false;
-    lastUpdateTime = 0;
+    : strip(numPixels, pin, type), pixelCount(numPixels), isInitializedFlag(false), nextGeneration(1),
+      defaultColorCorrection(255, 255, 255) {
+    
+    // Initialize color correction
+    colorCorrection = &defaultColorCorrection;
+    
+    // Initialize animation slots
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        animationSlots[i] = NeoAnimationSlot();
+    }
+    
+    // Initialize pool usage flags
+    for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+        colorTransitionUsed[i] = false;
+        waveUsed[i] = false;
+    }
 }
 
 NeoController::~NeoController() {
-    // No dynamic allocation to clean up
+    // Nothing to clean up - no dynamic allocation
 }
 
 void NeoController::begin() {
     strip.begin();
-    strip.clear();
-    strip.show();
-    isInitialized = true;
+    strip.show(); // Clear the strip
+    isInitializedFlag = true;
+    
+    // Initialize mixer
+    mixer.begin(pixelCount);
+    
+    // Initialize scratch buffers
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        scratchBuffers[i].begin(pixelCount);
+    }
 }
 
 void NeoController::update(float deltaTime) {
-    if (!isInitialized || !currentAnimation || !isActive) {
-        return;
-    }
-
-    // Calculate time delta with playrate (convert deltaTime from ms to seconds)
-    float timeDelta = (deltaTime / 1000.0f) * playRate;
+    if (!isInitializedFlag) return;
     
-    // Apply reverse direction if enabled
-    if (reverseEnabled) {
-        currentTime -= timeDelta;
-        
-        // Check if animation has gone before the start
-        if (currentTime <= 0.0f) {
-            currentTime = 0.0f;
-            // Call finish to ensure first frame is applied
-            currentAnimation->update(strip, currentTime);
-            strip.show();
+    // Start a new frame
+    mixer.startFrame();
+    
+    // Update all active animations
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        if (animationSlots[i].isActive()) {
+            // Clear scratch buffer
+            scratchBuffers[i].clear();
             
-            if (loopEnabled) {
-                // Restart animation from end
-                currentTime = currentAnimation->getLength();
-            } else {
-                isActive = false;
-            }
-            return;
-        }
-    } else {
-        currentTime += timeDelta;
-        
-        // Check if animation has exceeded its length
-        if (currentTime >= currentAnimation->getLength()) {
-            // Call finish to ensure last frame is applied
-            finish();
+            // Render animation to scratch buffer
+            animationSlots[i].animation->render(deltaTime, scratchBuffers[i]);
             
-            if (loopEnabled) {
-                // Restart animation from beginning
-                isActive = true;
-            }
-            return;
+            // Compose into mixer
+            mixer.compose(scratchBuffers[i], animationSlots[i].animation->getBlendMode());
         }
     }
-
-    // Update the animation
-    currentAnimation->update(strip, currentTime);
     
-    // Show the updated strip
+    // Apply final result to NeoPixel strip
+    const NeoBuffer& finalBuffer = mixer.getFinalBuffer();
+    for (uint16_t i = 0; i < pixelCount; i++) {
+        strip.setPixelColor(i, colorCorrection->correctColor(finalBuffer.getPixel(i)));
+    }
     strip.show();
 }
 
-void NeoController::setAnimation(AnimationType type) {
-    setCurrentAnimation(type);
+NeoAnimationHandle NeoController::play(AnimationType type, JsonDocument& data) {
+    if (!isInitializedFlag) return NeoAnimationHandle::invalid();
     
-    // Initialize the animation
-    if (currentAnimation) {
-        currentAnimation->begin();
+    // Find a free slot
+    uint8_t slotIndex = findFreeSlot();
+    if (slotIndex == 0xFF) {
+        return NeoAnimationHandle::invalid(); // No free slots
+    }
+    
+    // Find a free instance in the requested type's pool
+    uint8_t poolIndex = findFreePoolInstance(type);
+    if (poolIndex == 0xFF) {
+        return NeoAnimationHandle::invalid(); // Pool exhausted
+    }
+    
+    // Get the animation instance from the pool
+    NeoAnimation* animation = getPoolInstance(type, poolIndex);
+    if (animation == nullptr) {
+        return NeoAnimationHandle::invalid();
+    }
+    
+    // Configure animation
+    animation->begin();
+    animation->play(pixelCount, data);
+    
+    // Store in slot with embedded handle
+    animationSlots[slotIndex].handle = {slotIndex, nextGeneration++, type, poolIndex};
+    animationSlots[slotIndex].animation = animation;
+    
+    return animationSlots[slotIndex].handle;
+}
+
+void NeoController::stop(NeoAnimationHandle handle) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+        // Stop the animation
+        if (animationSlots[slotIndex].animation != nullptr) {
+            animationSlots[slotIndex].animation->stop();
+        }
+        
+        // Return instance to pool using embedded handle
+        returnToPool(animationSlots[slotIndex].handle.animationType, 
+                     animationSlots[slotIndex].handle.typePoolIndex);
+        
+        // Free the slot
+        freeSlot(slotIndex);
     }
 }
 
-void NeoController::setPlayRate(float rate) {
-    playRate = rate;
-}
-
-void NeoController::setLoop(bool loop) {
-    loopEnabled = loop;
-}
-
-void NeoController::setReverse(bool reverse) {
-    reverseEnabled = reverse;
-    
-    // If switching to reverse and not currently playing, start from the end
-    if (reverse && !isActive && currentAnimation) {
-        currentTime = currentAnimation->getLength();
-    }
-}
-
-void NeoController::play() {
-    isActive = true;
-    lastUpdateTime = millis();
-}
-
-void NeoController::pause() {
-    isActive = false;
-}
-
-void NeoController::stop() {
-    isActive = false;
-    currentTime = 0.0f;
-    strip.clear();
-    strip.show();
-}
-
-void NeoController::setCurrentAnimation(AnimationType type) {
-    currentAnimationType = type;
-    
-    switch (type) {
-        case AnimationType::None:
-            currentAnimation = nullptr;
-            break;
-            
-        case AnimationType::ColorTransitionAnimation:
-            currentAnimation = &colorTransitionAnim;
-            break;
-            
-        case AnimationType::Wave:
-            currentAnimation = &waveAnim;
-            break;
+void NeoController::stopAll() {
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        if (animationSlots[i].isActive()) {
+            animationSlots[i].animation->stop();
+            returnToPool(animationSlots[i].handle.animationType, 
+                         animationSlots[i].handle.typePoolIndex);
+        }
+        freeSlot(i);
     }
 }
 
@@ -143,20 +137,135 @@ void NeoController::updateType(neoPixelType type) {
 }
 
 void NeoController::updateLength(uint16_t numPixels) {
+    pixelCount = numPixels;
     strip.updateLength(numPixels);
-}
-
-void NeoController::setAnimationData(JsonDocument& data) {
-    if (currentAnimation) {
-        currentAnimation->setData(data);
+    
+    // Update mixer and scratch buffers
+    mixer.begin(pixelCount);
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        scratchBuffers[i].begin(pixelCount);
     }
 }
 
-void NeoController::finish() {
-    if (currentAnimation) {
-        currentAnimation->finish(strip);
-        strip.show();
+// createAnimation method removed - now handled by pool leasing
+
+uint8_t NeoController::findFreeSlot() {
+    for (uint8_t i = 0; i < NEO_MAX_ANIMATIONS; i++) {
+        if (!animationSlots[i].isActive()) {
+            return i;
+        }
     }
-    isActive = false;
-    currentTime = 0.0f;
+    return 0xFF; // No free slots
+}
+
+void NeoController::freeSlot(uint8_t slotIndex) {
+    if (slotIndex < NEO_MAX_ANIMATIONS) {
+        animationSlots[slotIndex] = NeoAnimationSlot();
+    }
+}
+
+uint8_t NeoController::findFreePoolInstance(AnimationType type) {
+    switch (type) {
+        case AnimationType::ColorTransitionAnimation:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!colorTransitionUsed[i]) {
+                    return i;
+                }
+            }
+            break;
+        case AnimationType::Wave:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!waveUsed[i]) {
+                    return i;
+                }
+            }
+            break;
+        default:
+            break;
+    }
+    return 0xFF; // No free instances
+}
+
+NeoAnimation* NeoController::getPoolInstance(AnimationType type, uint8_t poolIndex) {
+    if (poolIndex >= NEO_POOL_SIZE_PER_TYPE) return nullptr;
+    
+    switch (type) {
+        case AnimationType::ColorTransitionAnimation:
+            colorTransitionUsed[poolIndex] = true;
+            return &colorTransitionPool[poolIndex];
+        case AnimationType::Wave:
+            waveUsed[poolIndex] = true;
+            return &wavePool[poolIndex];
+        default:
+            return nullptr;
+    }
+}
+
+void NeoController::returnToPool(AnimationType type, uint8_t poolIndex) {
+    if (poolIndex >= NEO_POOL_SIZE_PER_TYPE) return;
+    
+    switch (type) {
+        case AnimationType::ColorTransitionAnimation:
+            colorTransitionUsed[poolIndex] = false;
+            break;
+        case AnimationType::Wave:
+            waveUsed[poolIndex] = false;
+            break;
+        default:
+            break;
+    }
+}
+
+void NeoController::setColorCorrection(NeoColorCorrection* correction) {
+    if (correction != nullptr) {
+        colorCorrection = correction;
+    }
+}
+
+void NeoController::resetColorCorrection() {
+    colorCorrection = &defaultColorCorrection;
+}
+
+void NeoController::setPlayRate(NeoAnimationHandle handle, float rate) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+        if (animationSlots[slotIndex].animation != nullptr) {
+            animationSlots[slotIndex].animation->setPlayRate(rate);
+        }
+    }
+}
+
+void NeoController::setLoop(NeoAnimationHandle handle, bool loop) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+        if (animationSlots[slotIndex].animation != nullptr) {
+            animationSlots[slotIndex].animation->setLoop(loop);
+        }
+    }
+}
+
+void NeoController::setReverse(NeoAnimationHandle handle, bool reverse) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+        if (animationSlots[slotIndex].animation != nullptr) {
+            animationSlots[slotIndex].animation->setReverse(reverse);
+        }
+    }
+}
+
+void NeoController::setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+        if (animationSlots[slotIndex].animation != nullptr) {
+            animationSlots[slotIndex].animation->setBlendMode(mode);
+        }
+    }
 }

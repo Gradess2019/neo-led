@@ -7,6 +7,11 @@ enum class AnimationType {
     Wave
 };
 
+enum class NeoBlendMode {
+    ADDITIVE,   // Colors are added together and clamped per channel
+    MULTIPLY    // Colors are multiplied per channel using 8-bit integer math
+};
+
 namespace JsonKeys {
     namespace Color {
         static constexpr auto RED = "r";
@@ -15,6 +20,13 @@ namespace JsonKeys {
     }
     
     namespace Animation {
+        namespace Controls {
+            static constexpr auto PLAY_RATE = "playRate";
+            static constexpr auto LOOP = "loop";
+            static constexpr auto REVERSE = "reverse";
+            static constexpr auto BLEND_MODE = "blendMode";
+        }
+        
         namespace ColorTransition {
             static constexpr auto START_COLOR = "startColor";
             static constexpr auto END_COLOR = "endColor";
@@ -25,6 +37,11 @@ namespace JsonKeys {
             static constexpr auto LENGTH = "length";
         }
     }
+}
+
+namespace BlendModeStrings {
+    static constexpr auto ADDITIVE = "additive";
+    static constexpr auto MULTIPLY = "multiply";
 }
 
 #endif // NEOTYPES_H

@@ -1,12 +1,7 @@
 #include "NeoLED/Core/NeoLoop.h"
 #include "NeoLED/Core/NeoController.h"
 
-NeoLoop::NeoLoop() {
-    lastUpdateTime = 0;
-    deltaTime = 0.0f;
-    isInitialized = false;
-    controllerCount = 0;
-    
+NeoLoop::NeoLoop() : lastUpdateTime(0), deltaTime(0.0f), isInitialized(false), controllerCount(0) {
     // Initialize controller array
     for (int i = 0; i < MAX_CONTROLLERS; i++) {
         controllers[i] = nullptr;
@@ -20,7 +15,7 @@ NeoLoop::~NeoLoop() {
 void NeoLoop::begin() {
     isInitialized = true;
     lastUpdateTime = millis();
-    
+
     // Initialize all already registered controllers
     for (int i = 0; i < controllerCount; i++) {
         if (controllers[i] != nullptr) {
@@ -33,16 +28,16 @@ void NeoLoop::update() {
     if (!isInitialized) {
         return;
     }
-    
+
     unsigned long currentTime = millis();
-    
+
     // Calculate delta time in milliseconds
     if (lastUpdateTime > 0) {
         deltaTime = currentTime - lastUpdateTime;
     } else {
         deltaTime = 0.0f;
     }
-    
+
     lastUpdateTime = currentTime;
     
     // Update all registered controllers
@@ -54,23 +49,34 @@ void NeoLoop::update() {
 }
 
 void NeoLoop::registerController(NeoController* controller) {
-    if (controllerCount < MAX_CONTROLLERS && controller != nullptr) {
-        controllers[controllerCount] = controller;
-        controllerCount++;
-        
-        // If NeoLoop is already initialized, initialize the controller too
-        if (isInitialized) {
-            controller->begin();
+    if (controller == nullptr || controllerCount >= MAX_CONTROLLERS) {
+        return;
+    }
+    
+    // Check if controller is already registered
+    for (int i = 0; i < controllerCount; i++) {
+        if (controllers[i] == controller) {
+            return; // Already registered
         }
+    }
+    
+    // Add controller
+    controllers[controllerCount] = controller;
+    controllerCount++;
+
+    if (isInitialized) {
+        controller->begin();
     }
 }
 
 void NeoLoop::unregisterController(NeoController* controller) {
+    if (controller == nullptr) return;
+    
     for (int i = 0; i < controllerCount; i++) {
         if (controllers[i] == controller) {
             // Stop the controller before removing it
-            controller->stop();
-            
+            controller->stopAll();
+
             // Shift remaining controllers down
             for (int j = i; j < controllerCount - 1; j++) {
                 controllers[j] = controllers[j + 1];

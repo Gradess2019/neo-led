@@ -1,16 +1,16 @@
 #ifndef COLORTRANSITIONANIMATION_H
 #define COLORTRANSITIONANIMATION_H
 
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 
-class ColorTransitionAnimation : public BaseAnimation {
+class ColorTransitionAnimation : public NeoAnimation {
 public:
     ColorTransitionAnimation();
     virtual ~ColorTransitionAnimation();
 
     virtual void begin() override;
-    virtual void update(Adafruit_NeoPixel& strip, float currentTime) override;
-    virtual void finish(Adafruit_NeoPixel& strip) override;
+    virtual void updateAnimation(NeoBuffer& outBuffer) override;
+    virtual void finish(NeoBuffer& outBuffer) override;
     virtual void setData(JsonDocument& data) override;
 
     void setStartColor(uint32_t color) { startColor = color; }

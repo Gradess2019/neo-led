@@ -1,67 +1,63 @@
-# NeoLED (WORK IN PROGRESS)
+# NeoLED Animation Blending System
 
-A powerful and easy-to-use Arduino library for controlling WS2812B (NeoPixel) LED strips with smooth animations and effects.
+A powerful Arduino library for creating and blending multiple LED animations on NeoPixel strips with real-time composition and no dynamic memory allocation.
 
 ## Features
 
-- **Easy-to-use API** - Simple interface for controlling LED strips
-- **Multiple Animation Types** - Color transitions, wave effects, and more
-- **JSON Configuration** - Configure animations using JSON data
-- **Loop Management** - Automatic update loop for multiple controllers
-- **Performance Optimized** - Efficient memory usage and smooth animations
-- **Cross-Platform** - Works with Arduino Uno, ESP32, and other compatible boards
+- **Multi-Animation Blending**: Run up to 4 simultaneous animations with real-time blending
+- **No Dynamic Memory**: Fixed-size pools and template-based buffers for embedded systems
+- **Multiple Blend Modes**: Additive and multiply blending for different visual effects
+- **Animation Handles**: Lightweight handles for managing individual animations
+- **Template-Based**: Compile-time pixel count configuration for memory efficiency
+- **Real-Time Performance**: Optimized for microcontrollers with integer-only math
 
-## Supported Hardware
+## Architecture
 
-- WS2812B LED strips (NeoPixels)
-- Arduino Uno/Nano
-- ESP32/ESP32-C3
-- Other Arduino-compatible boards
+### Core Components
 
-## Installation
+- **NeoController**: Manages LED strip and animation pool
+- **NeoLoop**: Handles delta time calculation and controller updates
+- **NeoMixer**: Blends multiple animation outputs in real-time
+- **NeoBuffer**: Fixed-size color buffer for animation rendering
+- **NeoAnimationHandle**: Lightweight identifier for active animations
 
-### Manual Installation
-1. Download the latest release from GitHub
-2. Extract the ZIP file
-3. Copy the NeoLED folder to your Arduino libraries directory
-4. Restart Arduino IDE
+### Animation System
 
-### Using PlatformIO (Manual Installation)
-Add to your `platformio.ini`:
-```ini
-lib_deps = 
-    symlink://<PATH_TO_NEOLED>\NeoLED
-```
-
-## Dependencies
-
-- [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) ^1.15.1
-- [ArduinoJson](https://github.com/bblanchon/ArduinoJson) ^7.4.2
+- **NeoAnimation**: Base class for all animations
+- **ColorTransitionAnimation**: Smooth color transitions
+- **WaveAnimation**: Moving wave effects with customizable length
 
 ## Quick Start
 
 ```cpp
-#include <NeoLED.h>
+#include "NeoLED.h"
 
-// Create controller for 30 LEDs on pin 2
-NeoController ledController(30, 2, NEO_GRB + NEO_KHZ800);
+#define LED_PIN 3
+#define LED_COUNT 8
+#define MAX_PIXELS 256
 
-// Create loop for automatic updates
-NeoLoop ledLoop;
+// Create controller and loop
+NeoController<MAX_PIXELS> controller(LED_COUNT, LED_PIN);
+NeoLoop<MAX_PIXELS> neoLoop;
 
 void setup() {
-  // Register controller with loop
-  ledLoop.registerController(&ledController);
-  ledLoop.begin();
-  
-  // Set animation and start
-  ledController.setAnimation(AnimationType::ColorTransitionAnimation);
-  ledController.play();
+    neoLoop.registerController(&controller);
+    neoLoop.begin();
+    
+    // Create animation data
+    JsonDocument waveData;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    waveData[JsonKeys::Animation::Wave::LENGTH] = 2;
+    
+    // Play animation
+    NeoAnimationHandle handle = controller.play(AnimationType::Wave, waveData);
 }
 
 void loop() {
-  // Update all registered controllers
-  ledLoop.update();
+    neoLoop.update();
+    delay(5);
 }
 ```
 
@@ -69,198 +65,118 @@ void loop() {
 
 ### NeoController
 
-Main class for controlling LED strips.
-
-#### Constructor
 ```cpp
-NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type = NEO_GRB + NEO_KHZ800)
+template<uint16_t MAX_PIXELS = 256>
+class NeoController {
+public:
+    NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type = NEO_GRB + NEO_KHZ800);
+    
+    void begin();
+    void update(float deltaTime);
+    
+    // Animation management
+    NeoAnimationHandle play(AnimationType type, JsonDocument& data);
+    void stop(NeoAnimationHandle handle);
+    void stopAll();
+    
+    // Strip configuration
+    void setPin(uint8_t pin);
+    void updateType(neoPixelType type);
+    void updateLength(uint16_t numPixels);
+};
 ```
-
-#### Methods
-- `void begin()` - Initialize the LED strip
-- `void update(float deltaTime)` - Update animation (called automatically by NeoLoop)
-- `void setAnimation(AnimationType type)` - Set the current animation
-- `void setPlayRate(float rate)` - Set animation speed (1.0 = normal)
-- `void setLoop(bool loop)` - Enable/disable looping
-- `void setReverse(bool reverse)` - Enable/disable reverse playback
-- `void play()` - Start animation
-- `void pause()` - Pause animation
-- `void stop()` - Stop and clear animation
-- `void finish()` - Complete current animation
 
 ### NeoLoop
 
-Manages multiple controllers and provides automatic updates.
-
-#### Methods
-- `void begin()` - Initialize the loop
-- `void update()` - Update all registered controllers
-- `void registerController(NeoController* controller)` - Add a controller
-- `void unregisterController(NeoController* controller)` - Remove a controller
-- `float getFPS()` - Get current update rate
-
-## Animation Types
-
-### ColorTransitionAnimation
-Smoothly transitions between two colors across all LEDs.
-
 ```cpp
-// Set start and end colors
-ledController.setAnimation(AnimationType::ColorTransitionAnimation);
-// Configure via JSON (see JSON Configuration section)
+template<uint16_t MAX_PIXELS = 256>
+class NeoLoop {
+public:
+    void begin();
+    void update();
+    
+    void registerController(NeoController<MAX_PIXELS>* controller);
+    void unregisterController(NeoController<MAX_PIXELS>* controller);
+    
+    float getDeltaTime() const;
+    float getFPS() const;
+};
 ```
 
-### WaveAnimation
-Creates a traveling wave effect across the LED strip.
+### Animation Types
+
+#### ColorTransitionAnimation
+
+Smoothly transitions between two colors.
 
 ```cpp
-ledController.setAnimation(AnimationType::Wave);
-// Configure wave color and length via JSON
+JsonDocument data;
+data[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
+data[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
+data[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
+data[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
+data[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 255;
+data[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 0;
+
+NeoAnimationHandle handle = controller.play(AnimationType::ColorTransitionAnimation, data);
 ```
 
-## JSON Configuration
+#### WaveAnimation
 
-Configure animations using JSON data:
+Creates a moving wave effect across the LED strip.
 
 ```cpp
-#include <ArduinoJson.h>
+JsonDocument data;
+data[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+data[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
+data[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+data[JsonKeys::Animation::Wave::LENGTH] = 3; // Wave length in pixels
 
-JsonDocument doc;
-
-// Color transition configuration
-doc["startColor"]["r"] = 255;
-doc["startColor"]["g"] = 0;
-doc["startColor"]["b"] = 0;
-
-doc["endColor"]["r"] = 0;
-doc["endColor"]["g"] = 255;
-doc["endColor"]["b"] = 0;
-
-ledController.setAnimationData(doc);
+NeoAnimationHandle handle = controller.play(AnimationType::Wave, data);
 ```
 
-### Wave Animation JSON
-```cpp
-JsonDocument doc;
+## Blend Modes
 
-// Wave configuration
-doc["color"]["r"] = 0;
-doc["color"]["g"] = 0;
-doc["color"]["b"] = 255;
-doc["length"] = 5;  // Wave length in pixels
-```
+### Additive Blending
+Colors are added together and clamped to maximum values. Great for bright, energetic effects.
+
+### Multiply Blending
+Colors are multiplied per channel using 8-bit integer math. Creates darker, more subtle blending effects.
+
+## Memory Management
+
+The library uses a fixed-size pool architecture:
+
+- **Animation Pool**: 4 simultaneous animations maximum
+- **Buffer Templates**: Compile-time pixel count configuration
+- **No Dynamic Allocation**: All memory allocated at compile time
+- **Generation Tracking**: Prevents stale handle reuse
+
+## Performance Considerations
+
+- **Integer Math Only**: All blending uses 8-bit integer arithmetic
+- **Template-Based**: Compile-time optimizations for specific pixel counts
+- **Fixed Pools**: Predictable memory usage and performance
+- **Real-Time Updates**: Optimized for 60+ FPS on microcontrollers
 
 ## Examples
 
-See the `examples/` directory for complete examples:
+See the `examples/` directory for complete working examples:
 
-- **BasicUsage** - Simple color transition and wave animations with JSON configuration
-- **CustomController** - Demonstrates extending NeoController and NeoLoop classes
-- More examples coming soon!
+- **BasicUsage**: Simple single animation demonstration
+- **CustomController**: Advanced multi-animation blending
 
-## Extensibility
+## Requirements
 
-The NeoLED library is designed for maximum extensibility:
-
-### **Extending Animations**
-Create custom animations by extending `BaseAnimation`:
-
-```cpp
-class MyCustomAnimation : public BaseAnimation {
-public:
-    MyCustomAnimation() : BaseAnimation(2.0f) {} // 2 second duration
-    
-    virtual void update(Adafruit_NeoPixel& strip, float currentTime) override {
-        // Your custom animation logic here
-    }
-    
-    virtual void setData(JsonDocument& data) override {
-        // Handle custom JSON configuration
-    }
-};
-```
-
-### **Extending Controllers**
-Create custom controllers by extending `NeoController`:
-
-```cpp
-class MyCustomController : public NeoController {
-public:
-    MyCustomController(uint16_t numPixels, uint8_t pin, neoPixelType type) 
-        : NeoController(numPixels, pin, type) {}
-    
-    virtual void update(float deltaTime) override {
-        // Add custom behavior before/after parent update
-        NeoController::update(deltaTime);
-    }
-    
-    // Add custom methods and properties
-    void setCustomProperty(int value) { /* ... */ }
-};
-```
-
-### **Extending Loops**
-Create custom loops by extending `NeoLoop`:
-
-```cpp
-class MyCustomLoop : public NeoLoop {
-public:
-    virtual void update() override {
-        // Add custom behavior before/after parent update
-        NeoLoop::update();
-    }
-    
-    // Add custom monitoring, logging, etc.
-};
-```
-
-## Performance Tips
-
-1. **Use NeoLoop** - Automatic updates are more efficient than manual calls
-2. **Limit Controllers** - NeoLoop supports up to 8 controllers by default
-3. **Optimize Update Rate** - Higher FPS = smoother animations but more CPU usage
-4. **Memory Management** - The library uses static allocation for better performance
-
-## Troubleshooting
-
-### Common Issues
-
-**LEDs not lighting up:**
-- Check wiring (VCC, GND, DIN)
-- Verify pin number in constructor
-- Ensure power supply can handle LED current
-
-**Flickering or incorrect colors:**
-- Check LED type parameter (NEO_GRB vs NEO_RGB)
-- Verify power supply stability
-- Try different pin (some pins have restrictions)
-
-**Low performance:**
-- Reduce number of LEDs
-- Lower update frequency
-- Use more powerful microcontroller
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+- Arduino IDE 1.8.0 or later
+- Adafruit NeoPixel library
+- ArduinoJson library
+- ESP32 or compatible microcontroller
 
 ## License
 
-This library is licensed under the MIT License. See LICENSE file for details.
+This library is released under the MIT License. See LICENSE file for details.
 
-## Changelog
+## Contributing
 
-### Version 1.0.0
-- Initial release
-- ColorTransitionAnimation
-- WaveAnimation
-- NeoLoop management system
-- JSON configuration support
-
-## Support
-
-For support, please open an issue on GitHub or contact the maintainer.
-
----
-
-**Made with ❤️ for the Arduino community**
+Contributions are welcome! Please feel free to submit pull requests or open issues for bugs and feature requests.

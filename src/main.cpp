@@ -1,6 +1,5 @@
 #include <Arduino.h>
-#include "NeoLED/Core/NeoController.h"
-#include "NeoLED/Core/NeoLoop.h"
+#include "NeoLED.h"
 
 // LED strip configuration
 #define LED_PIN 3
@@ -11,15 +10,11 @@ NeoController controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
 NeoLoop neoLoop;
 
 void setup() {
-    // Initialize serial communication
     Serial.begin(115200);
-    delay(2000); // Give time for serial to initialize
+    delay(2000);
     Serial.println("NeoLED Test Program");
     
-    // Register controller with NeoLoop
     neoLoop.registerController(&controller);
-    
-    // Initialize NeoLoop (will also initialize registered controllers)
     neoLoop.begin();
     
     Serial.println("NeoController initialized!");
@@ -28,49 +23,87 @@ void setup() {
     Serial.print("LEDs: ");
     Serial.println(LED_COUNT);
     
-    // Set up wave animation
-    controller.setAnimation(AnimationType::Wave);
+    // Create animation data with control parameters
+    JsonDocument waveData;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 255;
+    waveData[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
-    // Set wave properties using JSON
-    JsonDocument doc;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
-    doc[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
-    doc[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
-    controller.setAnimationData(doc);
+    // Add control parameters via JSON
+    waveData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.25f;  // Half speed
+    waveData[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
+    waveData[JsonKeys::Animation::Controls::REVERSE] = false;   // Normal direction
+    waveData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
+
+    JsonDocument waveData2;
+    waveData2[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 255;
+    waveData2[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 0;
+    waveData2[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    waveData2[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
-    // Set playrate and start the animation
-    controller.setPlayRate(0.5f);
-    controller.setLoop(true);
-    controller.setReverse(false);
-    controller.play();
+    // Add control parameters via JSON
+    waveData2[JsonKeys::Animation::Controls::PLAY_RATE] = 0.25f;  // Half speed
+    waveData2[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
+    waveData2[JsonKeys::Animation::Controls::REVERSE] = true;   // Normal direction
+    waveData2[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
+
+    // create waveData3
+    JsonDocument waveData3;
+    waveData3[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
+    waveData3[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 0;
+    waveData3[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 255;
+    waveData3[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
-    Serial.println("Wave animation started!");
-    Serial.println("Animation should create a green wave effect across the LEDs");
+    // Add control parameters via JSON
+    waveData3[JsonKeys::Animation::Controls::PLAY_RATE] = 0.75f;  // Half speed
+    waveData3[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
+    waveData3[JsonKeys::Animation::Controls::REVERSE] = true;   // Normal direction
+    waveData3[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
+
+    // Play wave animation
+    NeoAnimationHandle waveHandle = controller.play(AnimationType::Wave, waveData);
+    NeoAnimationHandle waveHandle2 = controller.play(AnimationType::Wave, waveData2);
+    // NeoAnimationHandle waveHandle3 = controller.play(AnimationType::Wave, waveData3);
+    JsonDocument colorTransitionData;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 50;
+
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 50;
+
+    // Add control parameters for color transition
+    colorTransitionData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.5f;   // Double speed
+    colorTransitionData[JsonKeys::Animation::Controls::LOOP] = true;        // Loop the animation
+    colorTransitionData[JsonKeys::Animation::Controls::REVERSE] = false;     // Reverse direction
+    colorTransitionData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Multiply blending
+
+    NeoAnimationHandle colorTransitionHandle = controller.play(AnimationType::ColorTransitionAnimation, colorTransitionData);
+
+    
+    // Demonstrate runtime control changes
+    Serial.println("Animation controls can be changed at runtime:");
+    Serial.println("- Use controller.setPlayRate(handle, rate) to change speed");
+    Serial.println("- Use controller.setLoop(handle, loop) to toggle looping");
+    Serial.println("- Use controller.setReverse(handle, reverse) to toggle direction");
+    Serial.println("- Use controller.setBlendMode(handle, mode) to change blending");
 }
 
 void loop() {
-    // Update NeoLoop (automatically updates all registered controllers)
     neoLoop.update();
     
-    // Print status every 2 seconds
     static unsigned long lastLog = 0;
-    if (millis() - lastLog > 2000) {
+    if (millis() - lastLog > 200000) {
         Serial.print("NeoController running - LEDs: ");
         Serial.print(LED_COUNT);
         Serial.print(", Pin: ");
         Serial.print(LED_PIN);
         Serial.print(", FPS: ");
         Serial.print(neoLoop.getFPS());
-        Serial.print(", Playing: ");
-        Serial.print(controller.isPlaying());
-        Serial.print(", Current Time: ");
-        Serial.print(controller.getCurrentTime());
-        Serial.print(", Animation Type: ");
-        Serial.println((int)controller.getCurrentAnimationType());
+        Serial.println();
         lastLog = millis();
     }
-    
-    // Small delay to prevent CPU overload
     delay(5);
 }

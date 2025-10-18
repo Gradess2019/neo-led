@@ -3,10 +3,18 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
+#include "NeoLED/Core/NeoMixer.h"
+#include "NeoLED/Core/NeoAnimationHandle.h"
+#include "NeoLED/Core/NeoAnimationSlot.h"
+#include "NeoLED/Core/NeoBuffer.h"
+#include "NeoLED/Core/NeoColorCorrection.h"
+#include "NeoLED/Core/NeoSimpleColorCorrection.h"
 #include "NeoLED/NeoTypes.h"
+#include "NeoLED/NeoConstants.h"
+
 
 class NeoController {
 public:
@@ -16,47 +24,60 @@ public:
     virtual void begin();
     virtual void update(float deltaTime);
 
-    virtual void setAnimation(AnimationType type);
-    virtual void setPlayRate(float rate);
-    virtual void setLoop(bool loop);
-    virtual void setReverse(bool reverse);
-    virtual void play();
-    virtual void pause();
-    virtual void stop();
-    virtual void finish();
+    // New multi-animation API
+    virtual NeoAnimationHandle play(AnimationType type, JsonDocument& data);
+    virtual void stop(NeoAnimationHandle handle);
+    virtual void stopAll();
     
     // Strip configuration methods
     virtual void setPin(uint8_t pin);
     virtual void updateType(neoPixelType type);
     virtual void updateLength(uint16_t numPixels);
-    
-    // Animation configuration methods
-    virtual void setAnimationData(JsonDocument& data);
 
-    AnimationType getCurrentAnimationType() const { return currentAnimationType; }
-    float getPlayRate() const { return playRate; }
-    bool isPlaying() const { return isActive; }
-    float getCurrentTime() const { return currentTime; }
-    bool isLooping() const { return loopEnabled; }
-    bool isReversed() const { return reverseEnabled; }
+    uint16_t getPixelCount() const { return pixelCount; }
+    bool isInitialized() const { return isInitializedFlag; }
+    
+    // Color correction methods
+    void setColorCorrection(NeoColorCorrection* correction);
+    void resetColorCorrection();
+    
+    // Animation control methods
+    void setPlayRate(NeoAnimationHandle handle, float rate);
+    void setLoop(NeoAnimationHandle handle, bool loop);
+    void setReverse(NeoAnimationHandle handle, bool reverse);
+    void setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode);
 
 protected:
     Adafruit_NeoPixel strip;
-    BaseAnimation* currentAnimation;
-    AnimationType currentAnimationType;
-    float currentTime;
-    float playRate;
-    bool isActive;
-    bool isInitialized;
-    bool loopEnabled;
-    bool reverseEnabled;
-    unsigned long lastUpdateTime;
+    bool isInitializedFlag;
+    uint16_t pixelCount;
     
-    // Static animation objects - no dynamic allocation
-    ColorTransitionAnimation colorTransitionAnim;
-    WaveAnimation waveAnim;
+    // Animation slot table
+    NeoAnimationSlot animationSlots[NEO_MAX_ANIMATIONS];
+    uint16_t nextGeneration;
     
-    virtual void setCurrentAnimation(AnimationType type);
+    // Blending system
+    NeoMixer mixer;
+    NeoBuffer scratchBuffers[NEO_MAX_ANIMATIONS];
+    
+    // Per-type object pools - no dynamic allocation
+    ColorTransitionAnimation colorTransitionPool[NEO_POOL_SIZE_PER_TYPE];
+    WaveAnimation wavePool[NEO_POOL_SIZE_PER_TYPE];
+    bool colorTransitionUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool waveUsed[NEO_POOL_SIZE_PER_TYPE];
+    
+    // Color correction
+    NeoColorCorrection* colorCorrection;
+    NeoSimpleColorCorrection defaultColorCorrection;
+    
+    // createAnimation method removed - now handled by pool leasing
+    virtual uint8_t findFreeSlot();
+    virtual void freeSlot(uint8_t slotIndex);
+    
+    // Pool management methods
+    virtual uint8_t findFreePoolInstance(AnimationType type);
+    virtual NeoAnimation* getPoolInstance(AnimationType type, uint8_t poolIndex);
+    virtual void returnToPool(AnimationType type, uint8_t poolIndex);
 };
 
 #endif // NEOCONTROLLER_H

@@ -4,12 +4,22 @@
 // Main NeoLED library header
 // This file includes all the necessary headers for using the NeoLED library
 
+// Constants
+#include "NeoLED/NeoConstants.h"
+
 // Core classes
 #include "NeoLED/Core/NeoController.h"
 #include "NeoLED/Core/NeoLoop.h"
+#include "NeoLED/Core/NeoMixer.h"
+#include "NeoLED/Core/NeoBuffer.h"
+#include "NeoLED/Core/NeoBlendMode.h"
+#include "NeoLED/Core/NeoAnimationHandle.h"
+#include "NeoLED/Core/NeoColorCorrection.h"
+#include "NeoLED/Core/NeoSimpleColorCorrection.h"
+#include "NeoLED/NeoUtils.h"
 
 // Animation classes
-#include "NeoLED/Animations/BaseAnimation.h"
+#include "NeoLED/Animations/NeoAnimation.h"
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
 
