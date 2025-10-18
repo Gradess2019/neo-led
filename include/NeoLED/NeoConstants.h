@@ -9,7 +9,7 @@
 #endif
 
 #ifndef NEO_MAX_ANIMATIONS
-#define NEO_MAX_ANIMATIONS 4
+#define NEO_MAX_ANIMATIONS 16
 #endif
 
 #ifndef NEO_POOL_SIZE_PER_TYPE

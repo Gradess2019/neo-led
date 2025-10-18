@@ -56,6 +56,12 @@ void NeoController::update(float deltaTime) {
             // Compose into mixer
             mixer.compose(scratchBuffers[i], animationSlots[i].animation->getBlendMode());
         }
+        // else if animation instance is valid but not active - free the slot
+        else if (animationSlots[i].animation != nullptr) {
+            returnToPool(animationSlots[i].handle.animationType, 
+                         animationSlots[i].handle.typePoolIndex);
+            freeSlot(i);
+        }
     }
     
     // Apply final result to NeoPixel strip
@@ -90,7 +96,7 @@ NeoAnimationHandle NeoController::play(AnimationType type, JsonDocument& data) {
     // Configure animation
     animation->begin();
     animation->play(pixelCount, data);
-    
+
     // Store in slot with embedded handle
     animationSlots[slotIndex].handle = {slotIndex, nextGeneration++, type, poolIndex};
     animationSlots[slotIndex].animation = animation;
