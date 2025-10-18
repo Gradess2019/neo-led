@@ -26,14 +26,14 @@ void setup() {
     // Create animation data with control parameters
     JsonDocument waveData;
     waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 255;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 0;
+    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 255;
     waveData[JsonKeys::Animation::Wave::LENGTH] = 1; // Wave length with smooth ease-in-out
     
     // Add control parameters via JSON
     waveData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.25f;  // Half speed
     waveData[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
-    waveData[JsonKeys::Animation::Controls::REVERSE] = true;   // Normal direction
+    waveData[JsonKeys::Animation::Controls::REVERSE] = false;   // Normal direction
     waveData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
 
     JsonDocument waveData2;
@@ -45,7 +45,7 @@ void setup() {
     // Add control parameters via JSON
     waveData2[JsonKeys::Animation::Controls::PLAY_RATE] = 0.25f;  // Half speed
     waveData2[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
-    waveData2[JsonKeys::Animation::Controls::REVERSE] = false;   // Normal direction
+    waveData2[JsonKeys::Animation::Controls::REVERSE] = true;   // Normal direction
     waveData2[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
 
     // create waveData3
@@ -64,23 +64,24 @@ void setup() {
     // Play wave animation
     NeoAnimationHandle waveHandle = controller.play(AnimationType::Wave, waveData);
     NeoAnimationHandle waveHandle2 = controller.play(AnimationType::Wave, waveData2);
-    NeoAnimationHandle waveHandle3 = controller.play(AnimationType::Wave, waveData3);
-    // JsonDocument colorTransitionData;
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 255;
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 0;
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 0;
+    // NeoAnimationHandle waveHandle3 = controller.play(AnimationType::Wave, waveData3);
+    JsonDocument colorTransitionData;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::RED] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::GREEN] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::START_COLOR][JsonKeys::Color::BLUE] = 50;
 
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 0;
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 0;
-    // colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 255;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::RED] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::GREEN] = 50;
+    colorTransitionData[JsonKeys::Animation::ColorTransition::END_COLOR][JsonKeys::Color::BLUE] = 50;
 
-    // // Add control parameters for color transition
-    // colorTransitionData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.1f;   // Double speed
-    // colorTransitionData[JsonKeys::Animation::Controls::LOOP] = true;        // Loop the animation
-    // colorTransitionData[JsonKeys::Animation::Controls::REVERSE] = true;     // Reverse direction
-    // colorTransitionData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Multiply blending
+    // Add control parameters for color transition
+    colorTransitionData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.5f;   // Double speed
+    colorTransitionData[JsonKeys::Animation::Controls::LOOP] = true;        // Loop the animation
+    colorTransitionData[JsonKeys::Animation::Controls::REVERSE] = false;     // Reverse direction
+    colorTransitionData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Multiply blending
 
-    // NeoAnimationHandle colorTransitionHandle = controller.play(AnimationType::ColorTransitionAnimation, colorTransitionData);
+    NeoAnimationHandle colorTransitionHandle = controller.play(AnimationType::ColorTransitionAnimation, colorTransitionData);
+
     
     // Demonstrate runtime control changes
     Serial.println("Animation controls can be changed at runtime:");

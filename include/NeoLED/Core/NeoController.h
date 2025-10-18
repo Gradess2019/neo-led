@@ -8,23 +8,13 @@
 #include "NeoLED/Animations/WaveAnimation.h"
 #include "NeoLED/Core/NeoMixer.h"
 #include "NeoLED/Core/NeoAnimationHandle.h"
+#include "NeoLED/Core/NeoAnimationSlot.h"
 #include "NeoLED/Core/NeoBuffer.h"
 #include "NeoLED/Core/NeoColorCorrection.h"
 #include "NeoLED/Core/NeoSimpleColorCorrection.h"
 #include "NeoLED/NeoTypes.h"
 #include "NeoLED/NeoConstants.h"
 
-// Animation slot metadata structure
-struct AnimationSlot {
-    bool active;
-    uint16_t generation;
-    AnimationType slotType;
-    uint8_t typePoolIndex;
-    NeoAnimation* animation;
-    
-    AnimationSlot() : active(false), generation(0), slotType(AnimationType::None), 
-                      typePoolIndex(0), animation(nullptr) {}
-};
 
 class NeoController {
 public:
@@ -63,7 +53,7 @@ protected:
     uint16_t pixelCount;
     
     // Animation slot table
-    AnimationSlot animationSlots[NEO_MAX_ANIMATIONS];
+    NeoAnimationSlot animationSlots[NEO_MAX_ANIMATIONS];
     uint16_t nextGeneration;
     
     // Blending system
