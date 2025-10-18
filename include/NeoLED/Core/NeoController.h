@@ -14,6 +14,18 @@
 #include "NeoLED/NeoTypes.h"
 #include "NeoLED/NeoConstants.h"
 
+// Animation slot metadata structure
+struct AnimationSlot {
+    bool active;
+    uint16_t generation;
+    AnimationType slotType;
+    uint8_t typePoolIndex;
+    NeoAnimation* animation;
+    
+    AnimationSlot() : active(false), generation(0), slotType(AnimationType::None), 
+                      typePoolIndex(0), animation(nullptr) {}
+};
+
 class NeoController {
 public:
     NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type = NEO_GRB + NEO_KHZ800);
@@ -50,27 +62,32 @@ protected:
     bool isInitializedFlag;
     uint16_t pixelCount;
     
-    // Animation pool and management
-    NeoAnimation* animationPool[NEO_MAX_ANIMATIONS];
-    uint16_t generationTable[NEO_MAX_ANIMATIONS];
-    bool activeSlots[NEO_MAX_ANIMATIONS];
+    // Animation slot table
+    AnimationSlot animationSlots[NEO_MAX_ANIMATIONS];
     uint16_t nextGeneration;
     
     // Blending system
     NeoMixer mixer;
     NeoBuffer scratchBuffers[NEO_MAX_ANIMATIONS];
     
-    // Static animation objects - no dynamic allocation
-    ColorTransitionAnimation colorTransitionAnim;
-    WaveAnimation waveAnim;
+    // Per-type object pools - no dynamic allocation
+    ColorTransitionAnimation colorTransitionPool[NEO_POOL_SIZE_PER_TYPE];
+    WaveAnimation wavePool[NEO_POOL_SIZE_PER_TYPE];
+    bool colorTransitionUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool waveUsed[NEO_POOL_SIZE_PER_TYPE];
     
     // Color correction
     NeoColorCorrection* colorCorrection;
     NeoSimpleColorCorrection defaultColorCorrection;
     
-    virtual NeoAnimation* createAnimation(AnimationType type);
+    // createAnimation method removed - now handled by pool leasing
     virtual uint8_t findFreeSlot();
     virtual void freeSlot(uint8_t slotIndex);
+    
+    // Pool management methods
+    virtual uint8_t findFreePoolInstance(AnimationType type);
+    virtual NeoAnimation* getPoolInstance(AnimationType type, uint8_t poolIndex);
+    virtual void returnToPool(AnimationType type, uint8_t poolIndex);
 };
 
 #endif // NEOCONTROLLER_H

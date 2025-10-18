@@ -2,6 +2,7 @@
 #define NEOANIMATIONHANDLE_H
 
 #include <Arduino.h>
+#include "NeoLED/NeoConstants.h"
 
 struct NeoAnimationHandle {
     uint8_t slotIndex;    // Index into the fixed-size pool of active animations
@@ -11,7 +12,7 @@ struct NeoAnimationHandle {
     NeoAnimationHandle(uint8_t slot, uint16_t gen) : slotIndex(slot), generation(gen) {}
     
     bool isValid() const {
-        return slotIndex < 4 && generation > 0; // 4 is the fixed pool size
+        return slotIndex < NEO_MAX_ANIMATIONS && generation > 0;
     }
     
     bool operator==(const NeoAnimationHandle& other) const {
