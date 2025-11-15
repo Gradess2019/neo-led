@@ -53,7 +53,7 @@ void NeoAnimation::render(float deltaTime, NeoBuffer& outBuffer) {
                 // Restart animation from end
                 currentTime = length;
             } else {
-                isActive = false;
+                reset();
             }
             return;
         }
@@ -69,7 +69,7 @@ void NeoAnimation::render(float deltaTime, NeoBuffer& outBuffer) {
                 // Restart animation from beginning
                 currentTime = 0.0f;
             } else {
-                isActive = false;
+                reset();
             }
             return;
         }
@@ -85,11 +85,8 @@ void NeoAnimation::finish(NeoBuffer& outBuffer) {
 }
 
 void NeoAnimation::play(uint16_t pixelCount, JsonDocument& data) {
-    // print data
-    Serial.println("Data: ");
-    serializeJson(data, Serial);
-    Serial.println();
-    
+    reset();
+
     this->pixelCount = pixelCount;
     this->setData(data);
     
