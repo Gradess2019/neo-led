@@ -232,14 +232,31 @@ void NeoController::resetColorCorrection() {
     colorCorrection = &defaultColorCorrection;
 }
 
+void NeoController::updateData(NeoAnimationHandle handle, JsonDocument& data) {
+    if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
+    
+    uint8_t slotIndex = handle.slotIndex;
+    if (!animationSlots[slotIndex].isActive() || animationSlots[slotIndex].handle != handle) {
+        Serial.println("Warning: Cannot update data - animation is not active or handle is invalid");
+        return;
+    }
+    
+    if (animationSlots[slotIndex].animation != nullptr) {
+        animationSlots[slotIndex].animation->setData(data);
+    }
+}
+
 void NeoController::setPlayRate(NeoAnimationHandle handle, float rate) {
     if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
     
     uint8_t slotIndex = handle.slotIndex;
-    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
-        if (animationSlots[slotIndex].animation != nullptr) {
-            animationSlots[slotIndex].animation->setPlayRate(rate);
-        }
+    // Reject update if animation is not active (finished)
+    if (!animationSlots[slotIndex].isActive() || animationSlots[slotIndex].handle != handle) {
+        return;
+    }
+    
+    if (animationSlots[slotIndex].animation != nullptr) {
+        animationSlots[slotIndex].animation->setPlayRate(rate);
     }
 }
 
@@ -247,7 +264,18 @@ void NeoController::setLoop(NeoAnimationHandle handle, bool loop) {
     if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
     
     uint8_t slotIndex = handle.slotIndex;
-    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
+    
+    // Check if animation is finished (not active)
+    if (!animationSlots[slotIndex].isActive()) {
+        // If trying to enable loop on a finished animation, warn and reject
+        if (loop) {
+            Serial.println("Warning: Cannot enable loop - animation has finished and was freed from pool");
+        }
+        return;
+    }
+    
+    // Animation is active, check handle matches
+    if (animationSlots[slotIndex].handle == handle) {
         if (animationSlots[slotIndex].animation != nullptr) {
             animationSlots[slotIndex].animation->setLoop(loop);
         }
@@ -258,10 +286,13 @@ void NeoController::setReverse(NeoAnimationHandle handle, bool reverse) {
     if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
     
     uint8_t slotIndex = handle.slotIndex;
-    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
-        if (animationSlots[slotIndex].animation != nullptr) {
-            animationSlots[slotIndex].animation->setReverse(reverse);
-        }
+    // Reject update if animation is not active (finished)
+    if (!animationSlots[slotIndex].isActive() || animationSlots[slotIndex].handle != handle) {
+        return;
+    }
+    
+    if (animationSlots[slotIndex].animation != nullptr) {
+        animationSlots[slotIndex].animation->setReverse(reverse);
     }
 }
 
@@ -269,9 +300,12 @@ void NeoController::setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode) {
     if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
     
     uint8_t slotIndex = handle.slotIndex;
-    if (animationSlots[slotIndex].isActive() && animationSlots[slotIndex].handle == handle) {
-        if (animationSlots[slotIndex].animation != nullptr) {
-            animationSlots[slotIndex].animation->setBlendMode(mode);
-        }
+    // Reject update if animation is not active (finished)
+    if (!animationSlots[slotIndex].isActive() || animationSlots[slotIndex].handle != handle) {
+        return;
+    }
+    
+    if (animationSlots[slotIndex].animation != nullptr) {
+        animationSlots[slotIndex].animation->setBlendMode(mode);
     }
 }

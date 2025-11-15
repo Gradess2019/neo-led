@@ -42,6 +42,7 @@ public:
     void resetColorCorrection();
     
     // Animation control methods
+    void updateData(NeoAnimationHandle handle, JsonDocument& data);
     void setPlayRate(NeoAnimationHandle handle, float rate);
     void setLoop(NeoAnimationHandle handle, bool loop);
     void setReverse(NeoAnimationHandle handle, bool reverse);
