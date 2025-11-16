@@ -23,6 +23,9 @@
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
 
+// Communication classes
+#include "NeoLED/Communication/NeoJsonBus.h"
+
 // Types and constants
 #include "NeoLED/NeoTypes.h"
 

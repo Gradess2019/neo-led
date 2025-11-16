@@ -104,6 +104,47 @@ NeoAnimationHandle NeoController::play(AnimationType type, JsonDocument& data) {
     return animationSlots[slotIndex].handle;
 }
 
+NeoAnimationHandle NeoController::playAt(uint8_t slotIndex, AnimationType type, JsonDocument& data) {
+    if (!isInitializedFlag || slotIndex >= NEO_MAX_ANIMATIONS) {
+        return NeoAnimationHandle::invalid();
+    }
+    
+    NeoAnimationSlot& slot = animationSlots[slotIndex];
+    
+    // Always stop and clean up existing animation if present
+    // This ensures previous handles become invalid and prevents stale data issues
+    if (slot.isActive()) {
+        if (slot.animation != nullptr) {
+            slot.animation->stop();
+        }
+        returnToPool(slot.handle.animationType, slot.handle.typePoolIndex);
+        freeSlot(slotIndex);
+    }
+    
+    // Slot is now empty - start new animation
+    // Find a free instance in the requested type's pool
+    uint8_t poolIndex = findFreePoolInstance(type);
+    if (poolIndex == 0xFF) {
+        return NeoAnimationHandle::invalid(); // Pool exhausted
+    }
+    
+    // Get the animation instance from the pool
+    NeoAnimation* animation = getPoolInstance(type, poolIndex);
+    if (animation == nullptr) {
+        return NeoAnimationHandle::invalid();
+    }
+    
+    // Configure animation
+    animation->begin();
+    animation->play(pixelCount, data);
+
+    // Store in slot with embedded handle
+    slot.handle = {slotIndex, nextGeneration++, type, poolIndex};
+    slot.animation = animation;
+    
+    return slot.handle;
+}
+
 void NeoController::stop(NeoAnimationHandle handle) {
     if (!handle.isValid() || handle.slotIndex >= NEO_MAX_ANIMATIONS) return;
     
@@ -308,4 +349,16 @@ void NeoController::setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode) {
     if (animationSlots[slotIndex].animation != nullptr) {
         animationSlots[slotIndex].animation->setBlendMode(mode);
     }
+}
+
+NeoAnimationHandle NeoController::getHandleAt(uint8_t slotIndex) const {
+    if (slotIndex >= NEO_MAX_ANIMATIONS) {
+        return NeoAnimationHandle::invalid();
+    }
+    
+    if (animationSlots[slotIndex].isActive()) {
+        return animationSlots[slotIndex].handle;
+    }
+    
+    return NeoAnimationHandle::invalid();
 }

@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "NeoLED.h"
+#include "BluetoothModule/BleJsonBus.h"
 
 // LED strip configuration
 #define LED_PIN 3
@@ -9,14 +10,33 @@
 NeoController controller(LED_COUNT, LED_PIN, NEO_BGR + NEO_KHZ800);
 NeoLoop neoLoop;
 
-JsonDocument waveData;
-NeoAnimationHandle animationHandle;
+// Create BLE JSON Bus for Bluetooth communication
+BleJsonBus bleBus("NeoLED");
+
+// Create NeoJsonBus to handle JSON messages for NeoController
+NeoJsonBus neoJsonBus;
+
+// BLE JSON receive callback - forwards messages to NeoJsonBus
+void onBleJsonReceive(JsonDocument& doc) {
+    Serial.println("Received JSON over BLE, forwarding to NeoJsonBus");
+    
+    // Forward the message to NeoJsonBus
+    bool processed = neoJsonBus.onMessage(doc);
+    
+    if (processed) {
+        Serial.println("Message processed successfully by NeoJsonBus");
+    } else {
+        Serial.println("Warning: Message not processed (no controller registered?)");
+    }
+}
 
 void setup() {
     Serial.begin(115200);
     delay(2000);
-    Serial.println("NeoLED Test Program");
+    Serial.println("NeoLED Bluetooth Test Program");
+    Serial.println("=============================");
     
+    // Initialize NeoController
     neoLoop.registerController(&controller);
     neoLoop.begin();
     
@@ -26,53 +46,28 @@ void setup() {
     Serial.print("LEDs: ");
     Serial.println(LED_COUNT);
     
-    // Create animation data with control parameters
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = 0;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = 0;
-    waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = 255;
-    waveData[JsonKeys::Animation::Wave::LENGTH] = 3; // Wave length with smooth ease-in-out
+    // Register NeoController with NeoJsonBus
+    neoJsonBus.start(&controller);
+    Serial.println("NeoJsonBus connected to NeoController");
     
-    // Add control parameters via JSON
-    waveData[JsonKeys::Animation::Controls::PLAY_RATE] = 0.5f;  // Half speed
-    waveData[JsonKeys::Animation::Controls::LOOP] = true;      // Loop the animation
-    waveData[JsonKeys::Animation::Controls::REVERSE] = false;   // Normal direction
-    waveData[JsonKeys::Animation::Controls::BLEND_MODE] = "additive"; // Additive blending
+    // Initialize BLE JSON Bus
+    delay(1000);
+    Serial.println("Initializing BLE JSON Bus...");
+    bleBus.start();
     
-    // Start a looping animation
-    animationHandle = controller.play(AnimationType::Wave, waveData);
-    if (animationHandle.isValid()) {
-        Serial.println("Looping animation started successfully!");
-    } else {
-        Serial.println("Error: Failed to start animation");
-    }
-    
-    // Demonstrate runtime control changes
-    Serial.println("Animation controls can be changed at runtime:");
-    Serial.println("- Use controller.updateData(handle, data) to update colors/properties");
-    Serial.println("- Use controller.setPlayRate(handle, rate) to change speed");
-    Serial.println("- Use controller.setLoop(handle, loop) to toggle looping");
-    Serial.println("- Use controller.setReverse(handle, reverse) to toggle direction");
-    Serial.println("- Use controller.setBlendMode(handle, mode) to change blending");
+    // Register callback to forward BLE messages to NeoJsonBus
+    bleBus.onReceive(onBleJsonReceive);
+    Serial.println("BLE JSON Bus initialized and connected to NeoJsonBus");
+    Serial.println("Device name: NeoLED (with unique suffix)");
+    Serial.println("Ready to receive JSON commands over Bluetooth!");
+    Serial.println();
 }
 
 void loop() {
     neoLoop.update();
-
-    // Update animation color every second without restarting
-    static unsigned long lastColorUpdateTime = 0;
-    if (millis() - lastColorUpdateTime > 1000) {
-        // Randomize color
-        waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::RED] = random(0, 255);
-        waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::GREEN] = random(0, 255);
-        waveData[JsonKeys::Animation::Wave::COLOR][JsonKeys::Color::BLUE] = random(0, 255);
-        
-        // Update the animation data without interrupting it
-        controller.updateData(animationHandle, waveData);
-        lastColorUpdateTime = millis();
-    }
     
     static unsigned long lastLog = 0;
-    if (millis() - lastLog > 200000) {
+    if (millis() - lastLog > 10000) {
         Serial.print("NeoController running - LEDs: ");
         Serial.print(LED_COUNT);
         Serial.print(", Pin: ");

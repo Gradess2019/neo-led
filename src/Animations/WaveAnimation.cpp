@@ -79,6 +79,9 @@ void WaveAnimation::finish(NeoBuffer& outBuffer) {
 }
 
 void WaveAnimation::setData(JsonDocument& data) {
+    // Call base class to parse control parameters (playRate, loop, reverse, blendMode)
+    NeoAnimation::setData(data);
+    
     // Parse JSON data for WaveAnimation
     if (data.containsKey(JsonKeys::Animation::Wave::COLOR)) {
         JsonObject colorObj = data[JsonKeys::Animation::Wave::COLOR];

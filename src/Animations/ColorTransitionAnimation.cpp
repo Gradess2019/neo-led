@@ -56,6 +56,9 @@ void ColorTransitionAnimation::finish(NeoBuffer& outBuffer) {
 }
 
 void ColorTransitionAnimation::setData(JsonDocument& data) {
+    // Call base class to parse control parameters (playRate, loop, reverse, blendMode)
+    NeoAnimation::setData(data);
+    
     // Extract start color
     if (data.containsKey(JsonKeys::Animation::ColorTransition::START_COLOR)) {
         JsonObject startColorObj = data[JsonKeys::Animation::ColorTransition::START_COLOR];
