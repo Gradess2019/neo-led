@@ -21,6 +21,14 @@ public:
      * @return The parsed NeoBlendMode or defaultMode if invalid
      */
     static NeoBlendMode parseBlendMode(const String& str, NeoBlendMode defaultMode = NeoBlendMode::ADDITIVE);
+    
+    /**
+     * Parse an integer to AnimationType enum
+     * @param typeInt The integer to parse (0=None, 1=ColorTransitionAnimation, 2=Wave)
+     * @param defaultType The default type to return if integer is invalid
+     * @return The parsed AnimationType or defaultType if invalid
+     */
+    static AnimationType parseAnimationType(int typeInt, AnimationType defaultType = AnimationType::None);
 
 private:
     // Helper function for case-insensitive string comparison

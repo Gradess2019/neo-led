@@ -13,6 +13,12 @@ enum class NeoBlendMode {
 };
 
 namespace JsonKeys {
+
+    namespace AnimationController {
+        static constexpr auto ANIMATION_TYPE = "animationType";
+        static constexpr auto ANIMATION_ID = "animationId";
+    }
+    
     namespace Color {
         static constexpr auto RED = "r";
         static constexpr auto GREEN = "g";

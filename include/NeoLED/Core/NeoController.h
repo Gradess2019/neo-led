@@ -26,6 +26,7 @@ public:
 
     // New multi-animation API
     virtual NeoAnimationHandle play(AnimationType type, JsonDocument& data);
+    virtual NeoAnimationHandle playAt(uint8_t slotIndex, AnimationType type, JsonDocument& data);
     virtual void stop(NeoAnimationHandle handle);
     virtual void stopAll();
     
@@ -47,6 +48,9 @@ public:
     void setLoop(NeoAnimationHandle handle, bool loop);
     void setReverse(NeoAnimationHandle handle, bool reverse);
     void setBlendMode(NeoAnimationHandle handle, NeoBlendMode mode);
+    
+    // Get handle at specific slot index (for external access)
+    NeoAnimationHandle getHandleAt(uint8_t slotIndex) const;
 
 protected:
     Adafruit_NeoPixel strip;
