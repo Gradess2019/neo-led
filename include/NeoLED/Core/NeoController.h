@@ -7,6 +7,7 @@
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
 #include "NeoLED/Animations/ColorFillAnimation.h"
+#include "NeoLED/Animations/TwinkleAnimation.h"
 #include "NeoLED/Core/NeoMixer.h"
 #include "NeoLED/Core/NeoAnimationHandle.h"
 #include "NeoLED/Core/NeoAnimationSlot.h"
@@ -70,9 +71,11 @@ protected:
     ColorTransitionAnimation colorTransitionPool[NEO_POOL_SIZE_PER_TYPE];
     WaveAnimation wavePool[NEO_POOL_SIZE_PER_TYPE];
     ColorFillAnimation colorFillPool[NEO_POOL_SIZE_PER_TYPE];
+    TwinkleAnimation twinklePool[NEO_POOL_SIZE_PER_TYPE];
     bool colorTransitionUsed[NEO_POOL_SIZE_PER_TYPE];
     bool waveUsed[NEO_POOL_SIZE_PER_TYPE];
     bool colorFillUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool twinkleUsed[NEO_POOL_SIZE_PER_TYPE];
     
     // Color correction
     NeoColorCorrection* colorCorrection;

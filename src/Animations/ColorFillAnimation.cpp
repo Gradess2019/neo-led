@@ -31,17 +31,22 @@ void ColorFillAnimation::initializeDefaultPalette() {
     colorCount = DEFAULT_COLOR_COUNT;
 }
 
+uint32_t ColorFillAnimation::getPixelColor(uint16_t pixelIndex) const {
+    if (colorCount == 0) return 0;
+    
+    // Use hash function to deterministically assign color to each pixel
+    uint32_t hash = pixelIndex * 2654435761UL; // Simple hash multiplier
+    uint8_t colorIndex = (hash >> 16) % colorCount;
+    return colors[colorIndex];
+}
+
 void ColorFillAnimation::updateAnimation(NeoBuffer& outBuffer) {
     if (!this->isInitialized || colorCount == 0) return;
     
     // Fill each pixel with a deterministic "random" color from the array
     // Using a simple hash function based on pixel index to ensure consistent assignment
     for (uint16_t i = 0; i < this->pixelCount; i++) {
-        // Simple hash function to deterministically select a color for each pixel
-        // This ensures each pixel gets the same color every frame (static fill)
-        uint32_t hash = i * 2654435761UL; // Simple hash multiplier
-        uint8_t colorIndex = (hash >> 16) % colorCount;
-        outBuffer.setPixel(i, colors[colorIndex]);
+        outBuffer.setPixel(i, getPixelColor(i));
     }
 }
 

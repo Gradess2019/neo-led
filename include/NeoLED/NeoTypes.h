@@ -5,7 +5,8 @@ enum class AnimationType {
     None,
     ColorTransitionAnimation,
     Wave,
-    ColorFill
+    ColorFill,
+    Twinkle
 };
 
 enum class NeoBlendMode {
@@ -46,6 +47,12 @@ namespace JsonKeys {
         
         namespace ColorFill {
             static constexpr auto COLORS = "colors";
+        }
+        
+        namespace Twinkle {
+            static constexpr auto COLORS = "colors";
+            static constexpr auto MIN_INTERVAL = "minInterval";
+            static constexpr auto MAX_INTERVAL = "maxInterval";
         }
     }
 }

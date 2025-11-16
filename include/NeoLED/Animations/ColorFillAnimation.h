@@ -14,7 +14,7 @@ public:
     virtual void finish(NeoBuffer& outBuffer) override;
     virtual void setData(JsonDocument& data) override;
 
-private:
+protected:
     static constexpr uint8_t MAX_COLORS = 32;
     static constexpr uint8_t DEFAULT_COLOR_COUNT = 5;
     
@@ -22,6 +22,7 @@ private:
     uint8_t colorCount;
     
     void initializeDefaultPalette();
+    uint32_t getPixelColor(uint16_t pixelIndex) const;
 };
 
 #endif // COLORFILLANIMATION_H

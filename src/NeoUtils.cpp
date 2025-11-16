@@ -35,8 +35,8 @@ bool NeoUtils::strEqualsIgnoreCase(const char* str1, const char* str2) {
 }
 
 AnimationType NeoUtils::parseAnimationType(int typeInt, AnimationType defaultType) {
-    // Validate range: 0=None, 1=ColorTransitionAnimation, 2=Wave, 3=ColorFill
-    if (typeInt < static_cast<int>(AnimationType::None) || typeInt > static_cast<int>(AnimationType::ColorFill)) {
+    // Validate range: 0=None, 1=ColorTransitionAnimation, 2=Wave, 3=ColorFill, 4=Twinkle
+    if (typeInt < static_cast<int>(AnimationType::None) || typeInt > static_cast<int>(AnimationType::Twinkle)) {
         return defaultType;
     }
     return static_cast<AnimationType>(typeInt);

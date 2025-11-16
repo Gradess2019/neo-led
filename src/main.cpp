@@ -65,11 +65,11 @@ void setup() {
     
     // Test ColorFillAnimation with default palette
     StaticJsonDocument<256> testData;
-    NeoAnimationHandle colorFillHandle = controller.play(AnimationType::ColorFill, testData);
+    NeoAnimationHandle colorFillHandle = controller.play(AnimationType::Twinkle, testData);
     if (colorFillHandle.isValid()) {
-        Serial.println("ColorFillAnimation started successfully with default palette!");
+        Serial.println("TwinkleAnimation started successfully with default palette!");
     } else {
-        Serial.println("Warning: Failed to start ColorFillAnimation");
+        Serial.println("Warning: Failed to start TwinkleAnimation");
     }
 }
 
