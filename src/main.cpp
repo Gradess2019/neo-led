@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ArduinoJson.h>
 #include "NeoLED.h"
 #include "BluetoothModule/BleJsonBus.h"
 
@@ -61,6 +62,15 @@ void setup() {
     Serial.println("Device name: NeoLED (with unique suffix)");
     Serial.println("Ready to receive JSON commands over Bluetooth!");
     Serial.println();
+    
+    // Test ColorFillAnimation with default palette
+    StaticJsonDocument<256> testData;
+    NeoAnimationHandle colorFillHandle = controller.play(AnimationType::Twinkle, testData);
+    if (colorFillHandle.isValid()) {
+        Serial.println("TwinkleAnimation started successfully with default palette!");
+    } else {
+        Serial.println("Warning: Failed to start TwinkleAnimation");
+    }
 }
 
 void loop() {

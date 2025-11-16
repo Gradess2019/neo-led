@@ -17,6 +17,8 @@ NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type)
     for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
         colorTransitionUsed[i] = false;
         waveUsed[i] = false;
+        colorFillUsed[i] = false;
+        twinkleUsed[i] = false;
     }
 }
 
@@ -227,6 +229,20 @@ uint8_t NeoController::findFreePoolInstance(AnimationType type) {
                 }
             }
             break;
+        case AnimationType::ColorFill:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!colorFillUsed[i]) {
+                    return i;
+                }
+            }
+            break;
+        case AnimationType::Twinkle:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!twinkleUsed[i]) {
+                    return i;
+                }
+            }
+            break;
         default:
             break;
     }
@@ -243,6 +259,12 @@ NeoAnimation* NeoController::getPoolInstance(AnimationType type, uint8_t poolInd
         case AnimationType::Wave:
             waveUsed[poolIndex] = true;
             return &wavePool[poolIndex];
+        case AnimationType::ColorFill:
+            colorFillUsed[poolIndex] = true;
+            return &colorFillPool[poolIndex];
+        case AnimationType::Twinkle:
+            twinkleUsed[poolIndex] = true;
+            return &twinklePool[poolIndex];
         default:
             return nullptr;
     }
@@ -257,6 +279,12 @@ void NeoController::returnToPool(AnimationType type, uint8_t poolIndex) {
             break;
         case AnimationType::Wave:
             waveUsed[poolIndex] = false;
+            break;
+        case AnimationType::ColorFill:
+            colorFillUsed[poolIndex] = false;
+            break;
+        case AnimationType::Twinkle:
+            twinkleUsed[poolIndex] = false;
             break;
         default:
             break;
