@@ -90,7 +90,13 @@ void NeoAnimation::play(uint16_t pixelCount, JsonDocument& data) {
     this->pixelCount = pixelCount;
     this->setData(data);
     
-    // Read control parameters from JSON
+    isActive = true;
+}
+
+void NeoAnimation::setData(JsonDocument& data) {
+    // Parse control parameters from JSON (common to all animations)
+    // This allows updateData to also update control parameters
+    
     if (data.containsKey(JsonKeys::Animation::Controls::PLAY_RATE)) {
         setPlayRate(data[JsonKeys::Animation::Controls::PLAY_RATE].as<float>());
     }
@@ -108,12 +114,8 @@ void NeoAnimation::play(uint16_t pixelCount, JsonDocument& data) {
         setBlendMode(NeoUtils::parseBlendMode(blendModeStr));
     }
     
-    isActive = true;
-}
-
-void NeoAnimation::setData(JsonDocument& data) {
-    // Base implementation - does nothing
     // Derived classes should override this method to handle their specific data
+    // and call the base class setData to parse control parameters
 }
 
 void NeoAnimation::setPlayRate(float rate) {
