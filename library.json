@@ -17,6 +17,9 @@
   "homepage": "https://github.com/gradess/NeoLED",
   "frameworks": ["arduino"],
   "platforms": ["uno", "espressif32"],
+  "build": {
+    "srcFilter": ["+<*>", "-<main.cpp>"]
+  },
   "dependencies": [
     {
       "name": "Adafruit NeoPixel",
