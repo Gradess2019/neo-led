@@ -6,7 +6,10 @@ enum class AnimationType {
     ColorTransitionAnimation,
     Wave,
     ColorFill,
-    Twinkle
+    Twinkle,
+    SweepReveal,
+    TilesReveal,
+    SunriseReveal
 };
 
 enum class NeoBlendMode {
@@ -53,6 +56,28 @@ namespace JsonKeys {
             static constexpr auto COLORS = "colors";
             static constexpr auto MIN_INTERVAL = "minInterval";
             static constexpr auto MAX_INTERVAL = "maxInterval";
+        }
+
+        // Shared by all reveal animations
+        namespace Reveal {
+            static constexpr auto DURATION = "duration";
+        }
+
+        namespace SweepReveal {
+            static constexpr auto FADE = "fade";
+        }
+
+        namespace TilesReveal {
+            static constexpr auto FADE = "fade";
+            static constexpr auto TILE_SIZE = "tileSize";
+            static constexpr auto JITTER = "jitter";
+            static constexpr auto SEED = "seed";
+        }
+
+        namespace SunriseReveal {
+            static constexpr auto START_COLOR = "startColor";
+            static constexpr auto MID_COLOR = "midColor";
+            static constexpr auto END_COLOR = "endColor";
         }
     }
 }
