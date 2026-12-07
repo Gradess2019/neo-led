@@ -37,8 +37,10 @@ SunriseRevealAnimation::~SunriseRevealAnimation() {
 }
 
 uint32_t SunriseRevealAnimation::colorAt(float lvl) const {
-    if (lvl < 0.5f) return lerpColor(startColor, midColor, lvl * 2.0f);
-    return lerpColor(midColor, endColor, (lvl - 0.5f) * 2.0f);
+    if (lvl < FADE_IN_PART) return lerpColor(0, startColor, lvl / FADE_IN_PART);
+    float p = (lvl - FADE_IN_PART) / (1.0f - FADE_IN_PART);
+    if (p < 0.5f) return lerpColor(startColor, midColor, p * 2.0f);
+    return lerpColor(midColor, endColor, (p - 0.5f) * 2.0f);
 }
 
 void SunriseRevealAnimation::updateAnimation(NeoBuffer& outBuffer) {

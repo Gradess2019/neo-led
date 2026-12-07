@@ -14,6 +14,7 @@ class RevealAnimation : public NeoAnimation {
 public:
     static constexpr float DEFAULT_DURATION = 2.5f;
     static constexpr float MIN_DURATION = 0.05f;
+    static constexpr float MAX_DURATION = 60.0f;  // keeps tile start times inside uint16 ms
 
     RevealAnimation();
     virtual ~RevealAnimation();
@@ -21,6 +22,9 @@ public:
     virtual void render(float deltaTime, NeoBuffer& outBuffer) override;
     virtual void finish(NeoBuffer& outBuffer) override;
     virtual void setData(JsonDocument& data) override;
+    // One-shot: loop and reverse are ignored.
+    virtual void setLoop(bool loop) override {}
+    virtual void setReverse(bool reverse) override {}
 
     float getDuration() const { return duration; }
 

@@ -32,15 +32,17 @@ void RevealAnimation::finish(NeoBuffer& outBuffer) {
 
 void RevealAnimation::setData(JsonDocument& data) {
     NeoAnimation::setData(data);
-    // Reveals are one-shot.
+    // Reveals are one-shot and run forward from the start (setLoop/setReverse are no-ops).
     loopEnabled = false;
     reverseEnabled = false;
+    if (playRate <= 0.0f) playRate = 1.0f;  // a stopped reveal would leave the strip dark
 
     duration = DEFAULT_DURATION;
     if (data.containsKey(JsonKeys::Animation::Reveal::DURATION)) {
         duration = data[JsonKeys::Animation::Reveal::DURATION].as<float>();
     }
     if (duration < MIN_DURATION) duration = MIN_DURATION;
+    if (duration > MAX_DURATION) duration = MAX_DURATION;
 }
 
 float RevealAnimation::ease(float p) {
