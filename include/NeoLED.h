@@ -22,6 +22,12 @@
 #include "NeoLED/Animations/NeoAnimation.h"
 #include "NeoLED/Animations/ColorTransitionAnimation.h"
 #include "NeoLED/Animations/WaveAnimation.h"
+#include "NeoLED/Animations/ColorFillAnimation.h"
+#include "NeoLED/Animations/TwinkleAnimation.h"
+#include "NeoLED/Animations/RevealAnimation.h"
+#include "NeoLED/Animations/SweepRevealAnimation.h"
+#include "NeoLED/Animations/TilesRevealAnimation.h"
+#include "NeoLED/Animations/SunriseRevealAnimation.h"
 
 // Communication classes
 #include "NeoLED/Communication/NeoJsonBus.h"

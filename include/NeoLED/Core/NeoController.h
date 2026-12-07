@@ -8,6 +8,9 @@
 #include "NeoLED/Animations/WaveAnimation.h"
 #include "NeoLED/Animations/ColorFillAnimation.h"
 #include "NeoLED/Animations/TwinkleAnimation.h"
+#include "NeoLED/Animations/SweepRevealAnimation.h"
+#include "NeoLED/Animations/TilesRevealAnimation.h"
+#include "NeoLED/Animations/SunriseRevealAnimation.h"
 #include "NeoLED/Core/NeoMixer.h"
 #include "NeoLED/Core/NeoAnimationHandle.h"
 #include "NeoLED/Core/NeoAnimationSlot.h"
@@ -72,10 +75,16 @@ protected:
     WaveAnimation wavePool[NEO_POOL_SIZE_PER_TYPE];
     ColorFillAnimation colorFillPool[NEO_POOL_SIZE_PER_TYPE];
     TwinkleAnimation twinklePool[NEO_POOL_SIZE_PER_TYPE];
+    SweepRevealAnimation sweepRevealPool[NEO_POOL_SIZE_PER_TYPE];
+    TilesRevealAnimation tilesRevealPool[NEO_POOL_SIZE_PER_TYPE];
+    SunriseRevealAnimation sunriseRevealPool[NEO_POOL_SIZE_PER_TYPE];
     bool colorTransitionUsed[NEO_POOL_SIZE_PER_TYPE];
     bool waveUsed[NEO_POOL_SIZE_PER_TYPE];
     bool colorFillUsed[NEO_POOL_SIZE_PER_TYPE];
     bool twinkleUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool sweepRevealUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool tilesRevealUsed[NEO_POOL_SIZE_PER_TYPE];
+    bool sunriseRevealUsed[NEO_POOL_SIZE_PER_TYPE];
     
     // Color correction
     NeoColorCorrection* colorCorrection;

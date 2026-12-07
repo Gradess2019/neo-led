@@ -135,6 +135,43 @@ data[JsonKeys::Animation::Wave::LENGTH] = 3; // Wave length in pixels
 NeoAnimationHandle handle = controller.play(AnimationType::Wave, data);
 ```
 
+#### Reveal animations (SweepReveal, TilesReveal, SunriseReveal)
+
+One-shot startup effects. A reveal draws a **brightness mask** (black = hidden, white = fully
+shown); play it with blend mode `multiply` on top of a steady base layer. When the reveal
+ends its mask is all white and its slot is freed, so the base alone stays, with no gap frame.
+Loop and reverse are ignored. Fades use a cubic ease-in-out curve.
+
+```cpp
+// Base: steady white in slot 0 (ColorFill never ends)
+JsonDocument base;
+JsonObject white = base[JsonKeys::Animation::ColorFill::COLORS].to<JsonArray>().add<JsonObject>();
+white[JsonKeys::Color::RED] = 255; white[JsonKeys::Color::GREEN] = 255; white[JsonKeys::Color::BLUE] = 255;
+controller.playAt(0, AnimationType::ColorFill, base);
+
+// Reveal mask in slot 1
+JsonDocument reveal;
+reveal[JsonKeys::Animation::Controls::BLEND_MODE] = BlendModeStrings::MULTIPLY;
+reveal[JsonKeys::Animation::Reveal::DURATION] = 2.5;
+reveal[JsonKeys::Animation::TilesReveal::TILE_SIZE] = 5;
+controller.playAt(1, AnimationType::TilesReveal, reveal);
+```
+
+| Type | Key | Meaning | Default |
+|---|---|---|---|
+| all | `duration` | seconds until fully revealed | 2.5 |
+| `SweepReveal` | `fade` | seconds one LED takes to fade in; LEDs start one after another, first to last | 0.8 |
+| `TilesReveal` | `fade` | seconds one tile takes to fade in | 0.9 |
+| `TilesReveal` | `tileSize` | LEDs per tile (consecutive) | 5 |
+| `TilesReveal` | `jitter` | 0..1, how far tile starts stray from an even spread | 0.5 |
+| `TilesReveal` | `seed` | tile order seed; 0 = hardware RNG (new order each boot) | 0 |
+| `SunriseReveal` | `startColor` | `{r, g, b}` at the start (dim amber) | 40, 12, 0 |
+| `SunriseReveal` | `midColor` | `{r, g, b}` halfway (warm white) | 255, 150, 60 |
+| `SunriseReveal` | `endColor` | `{r, g, b}` at the end; keep white over a white base | 255, 255, 255 |
+
+RAM: each type has a pool of `NEO_POOL_SIZE_PER_TYPE` instances; `TilesReveal` keeps a
+`uint16_t[NEO_MAX_PIXELS]` start table per instance.
+
 ## Blend Modes
 
 ### Additive Blending
