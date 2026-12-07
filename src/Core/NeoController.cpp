@@ -19,6 +19,9 @@ NeoController::NeoController(uint16_t numPixels, uint8_t pin, neoPixelType type)
         waveUsed[i] = false;
         colorFillUsed[i] = false;
         twinkleUsed[i] = false;
+        sweepRevealUsed[i] = false;
+        tilesRevealUsed[i] = false;
+        sunriseRevealUsed[i] = false;
     }
 }
 
@@ -243,6 +246,27 @@ uint8_t NeoController::findFreePoolInstance(AnimationType type) {
                 }
             }
             break;
+        case AnimationType::SweepReveal:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!sweepRevealUsed[i]) {
+                    return i;
+                }
+            }
+            break;
+        case AnimationType::TilesReveal:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!tilesRevealUsed[i]) {
+                    return i;
+                }
+            }
+            break;
+        case AnimationType::SunriseReveal:
+            for (uint8_t i = 0; i < NEO_POOL_SIZE_PER_TYPE; i++) {
+                if (!sunriseRevealUsed[i]) {
+                    return i;
+                }
+            }
+            break;
         default:
             break;
     }
@@ -265,6 +289,15 @@ NeoAnimation* NeoController::getPoolInstance(AnimationType type, uint8_t poolInd
         case AnimationType::Twinkle:
             twinkleUsed[poolIndex] = true;
             return &twinklePool[poolIndex];
+        case AnimationType::SweepReveal:
+            sweepRevealUsed[poolIndex] = true;
+            return &sweepRevealPool[poolIndex];
+        case AnimationType::TilesReveal:
+            tilesRevealUsed[poolIndex] = true;
+            return &tilesRevealPool[poolIndex];
+        case AnimationType::SunriseReveal:
+            sunriseRevealUsed[poolIndex] = true;
+            return &sunriseRevealPool[poolIndex];
         default:
             return nullptr;
     }
@@ -285,6 +318,15 @@ void NeoController::returnToPool(AnimationType type, uint8_t poolIndex) {
             break;
         case AnimationType::Twinkle:
             twinkleUsed[poolIndex] = false;
+            break;
+        case AnimationType::SweepReveal:
+            sweepRevealUsed[poolIndex] = false;
+            break;
+        case AnimationType::TilesReveal:
+            tilesRevealUsed[poolIndex] = false;
+            break;
+        case AnimationType::SunriseReveal:
+            sunriseRevealUsed[poolIndex] = false;
             break;
         default:
             break;
