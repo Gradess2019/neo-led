@@ -167,7 +167,17 @@ controller.playAt(1, AnimationType::TilesReveal, reveal);
 | `TilesReveal` | `seed` | tile order seed; 0 = hardware RNG (new order each boot) | 0 |
 | `SunriseReveal` | `startColor` | `{r, g, b}` at the start (dim amber) | 40, 12, 0 |
 | `SunriseReveal` | `midColor` | `{r, g, b}` halfway (warm white) | 255, 150, 60 |
-| `SunriseReveal` | `endColor` | `{r, g, b}` at the end; keep white over a white base | 255, 255, 255 |
+| `SunriseReveal` | `endColor` | `{r, g, b}` at the end; the base's color | 255, 255, 255 |
+
+`SunriseReveal` has colors of its own. Over a base that isn't white, play it with blend mode `replace` and
+give it the base's color as `endColor`; as a `multiply` mask its amber would turn black on a blue base:
+
+```cpp
+reveal[JsonKeys::Animation::Controls::BLEND_MODE] = BlendModeStrings::REPLACE;
+JsonObject end = reveal[JsonKeys::Animation::SunriseReveal::END_COLOR].to<JsonObject>();
+end[JsonKeys::Color::RED] = 0; end[JsonKeys::Color::GREEN] = 0; end[JsonKeys::Color::BLUE] = 255;
+controller.playAt(1, AnimationType::SunriseReveal, reveal);
+```
 
 RAM: each type has a pool of `NEO_POOL_SIZE_PER_TYPE` instances; `TilesReveal` keeps a
 `uint16_t[NEO_MAX_PIXELS]` start table per instance.
@@ -179,6 +189,20 @@ Colors are added together and clamped to maximum values. Great for bright, energ
 
 ### Multiply Blending
 Colors are multiplied per channel using 8-bit integer math. Creates darker, more subtle blending effects.
+
+### Replace Blending
+The layer covers everything below it while it plays. When it ends, the layers below show again.
+
+## Output Level
+
+`controller.setOutputLevel(0.5)` dims the whole strip to half its power, whatever is playing; 1 is full power
+and the default. It is applied after the gamma correction and rounded once, so even `1 / 255.0` still
+lights white LEDs. The level is the LEDs' real power: for a brightness slider, convert it to what the eye sees.
+
+## Tests
+
+`tests/run.sh` runs the animations on a computer with a pretend strip, without a board. It needs `g++` and
+GoogleTest (`libgtest-dev` on Debian). The first run downloads ArduinoJson.
 
 ## Memory Management
 

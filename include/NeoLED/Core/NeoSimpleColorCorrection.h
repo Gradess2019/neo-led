@@ -20,11 +20,13 @@ public:
      * @return The corrected color with gamma correction applied
      */
     virtual uint32_t correctColor(uint32_t color) override;
+    virtual uint32_t correctColor(uint32_t color, float level) override;
 
 private:
     uint8_t rCorrection;
     uint8_t gCorrection;
     uint8_t bCorrection;
+    uint16_t gamma[256];  // the same curve as gamma32(), 65535 = full power
 };
 
 #endif // NEOSIMPLECOLORCORRECTION_H

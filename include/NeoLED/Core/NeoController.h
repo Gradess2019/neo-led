@@ -46,6 +46,11 @@ public:
     // Color correction methods
     void setColorCorrection(NeoColorCorrection* correction);
     void resetColorCorrection();
+
+    // Dims the whole strip: 0 = dark, 1 = full power (default), 0.5 = half the power. Applied after the
+    // gamma correction and rounded only once, so low levels don't turn black too early.
+    void setOutputLevel(float level);
+    float getOutputLevel() const { return outputLevel; }
     
     // Animation control methods
     void updateData(NeoAnimationHandle handle, JsonDocument& data);
@@ -88,6 +93,7 @@ protected:
     
     // Color correction
     NeoColorCorrection* colorCorrection;
+    float outputLevel = 1.0f;
     NeoSimpleColorCorrection defaultColorCorrection;
     
     // createAnimation method removed - now handled by pool leasing

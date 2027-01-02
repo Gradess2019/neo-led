@@ -70,7 +70,7 @@ void NeoController::update(float deltaTime) {
     // Apply final result to NeoPixel strip
     const NeoBuffer& finalBuffer = mixer.getFinalBuffer();
     for (uint16_t i = 0; i < pixelCount; i++) {
-        strip.setPixelColor(i, colorCorrection->correctColor(finalBuffer.getPixel(i)));
+        strip.setPixelColor(i, colorCorrection->correctColor(finalBuffer.getPixel(i), outputLevel));
     }
     strip.show();
 }
@@ -327,6 +327,10 @@ void NeoController::setColorCorrection(NeoColorCorrection* correction) {
 
 void NeoController::resetColorCorrection() {
     colorCorrection = &defaultColorCorrection;
+}
+
+void NeoController::setOutputLevel(float level) {
+    outputLevel = level > 0.0f ? (level < 1.0f ? level : 1.0f) : 0.0f;
 }
 
 void NeoController::updateData(NeoAnimationHandle handle, JsonDocument& data) {
