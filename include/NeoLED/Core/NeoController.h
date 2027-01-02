@@ -76,10 +76,16 @@ protected:
     NeoBuffer scratchBuffers[NEO_MAX_ANIMATIONS];
     
     // Per-type object pools - no dynamic allocation
+#if NEO_COLOR_TRANSITION
     ColorTransitionAnimation colorTransitionPool[NEO_POOL_SIZE_PER_TYPE];
+#endif
+#if NEO_WAVE
     WaveAnimation wavePool[NEO_POOL_SIZE_PER_TYPE];
+#endif
     ColorFillAnimation colorFillPool[NEO_POOL_SIZE_PER_TYPE];
+#if NEO_TWINKLE
     TwinkleAnimation twinklePool[NEO_POOL_SIZE_PER_TYPE];
+#endif
     SweepRevealAnimation sweepRevealPool[NEO_POOL_SIZE_PER_TYPE];
     TilesRevealAnimation tilesRevealPool[NEO_POOL_SIZE_PER_TYPE];
     SunriseRevealAnimation sunriseRevealPool[NEO_POOL_SIZE_PER_TYPE];

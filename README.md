@@ -182,6 +182,12 @@ controller.playAt(1, AnimationType::SunriseReveal, reveal);
 RAM: each type has a pool of `NEO_POOL_SIZE_PER_TYPE` instances; `TilesReveal` keeps a
 `uint16_t[NEO_MAX_PIXELS]` start table per instance.
 
+#### Leaving animations out
+
+Build flags leave out animations you don't use, to save flash and RAM (about 7 KB of flash for all three):
+`-D NEO_COLOR_TRANSITION=0`, `-D NEO_WAVE=0`, `-D NEO_TWINKLE=0`. Playing one that is left out does nothing and
+returns an invalid handle.
+
 ## Blend Modes
 
 ### Additive Blending
@@ -203,6 +209,7 @@ lights white LEDs. The level is the LEDs' real power: for a brightness slider, c
 
 `tests/run.sh` runs the animations on a computer with a pretend strip, without a board. It needs `g++` and
 GoogleTest (`libgtest-dev` on Debian). The first run downloads ArduinoJson.
+Extra build flags go in `FLAGS`, such as `FLAGS=-DNEO_WAVE=0 tests/run.sh`.
 
 ## Memory Management
 

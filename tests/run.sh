@@ -13,7 +13,7 @@ if ! echo "$json_sum  $json" | sha256sum --check --status 2>/dev/null; then
   echo "$json_sum  $json" | sha256sum --check --quiet
 fi
 flags="-std=gnu++2b -Wall -Wno-deprecated-declarations -Wno-reorder -g -fsanitize=address,undefined -fno-sanitize-recover=all"
-flags="$flags -DNEO_MAX_PIXELS=65 -Iinclude -Itests/board -isystem tests/.deps"
+flags="$flags -DNEO_MAX_PIXELS=65 -Iinclude -Itests/board -isystem tests/.deps ${FLAGS:-}"
 mkdir -p "$out"
 rm -f "$out"/*.o "$out/tests"
 # 4 at a time: fast enough, and safe with little memory. main.cpp is a program for the board.

@@ -263,18 +263,24 @@ NeoAnimation* NeoController::getPoolInstance(AnimationType type, uint8_t poolInd
     if (poolIndex >= NEO_POOL_SIZE_PER_TYPE) return nullptr;
     
     switch (type) {
+#if NEO_COLOR_TRANSITION
         case AnimationType::ColorTransitionAnimation:
             colorTransitionUsed[poolIndex] = true;
             return &colorTransitionPool[poolIndex];
+#endif
+#if NEO_WAVE
         case AnimationType::Wave:
             waveUsed[poolIndex] = true;
             return &wavePool[poolIndex];
+#endif
         case AnimationType::ColorFill:
             colorFillUsed[poolIndex] = true;
             return &colorFillPool[poolIndex];
+#if NEO_TWINKLE
         case AnimationType::Twinkle:
             twinkleUsed[poolIndex] = true;
             return &twinklePool[poolIndex];
+#endif
         case AnimationType::SweepReveal:
             sweepRevealUsed[poolIndex] = true;
             return &sweepRevealPool[poolIndex];
