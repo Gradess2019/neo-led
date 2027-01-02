@@ -8,7 +8,7 @@ class NeoUtils {
 public:
     /**
      * Parse a blend mode string to NeoBlendMode enum
-     * @param str The string to parse ("additive", "multiply")
+     * @param str The string to parse ("additive", "multiply", "replace")
      * @param defaultMode The default mode to return if string is invalid
      * @return The parsed NeoBlendMode or defaultMode if invalid
      */
@@ -16,7 +16,7 @@ public:
     
     /**
      * Parse a blend mode string to NeoBlendMode enum (case-insensitive)
-     * @param str The string to parse ("additive", "multiply")
+     * @param str The string to parse ("additive", "multiply", "replace")
      * @param defaultMode The default mode to return if string is invalid
      * @return The parsed NeoBlendMode or defaultMode if invalid
      */

@@ -24,7 +24,7 @@ void NeoMixer::compose(NeoBuffer& scratchBuffer, NeoBlendMode blendMode) {
     
     uint16_t pixelCount = accumulationBuffer.getPixelCount();
     
-    if (isFirstLayer) {
+    if (isFirstLayer || blendMode == NeoBlendMode::REPLACE) {
         // First layer seeds the accumulation buffer (copy)
         accumulationBuffer.copyFrom(scratchBuffer);
         isFirstLayer = false;

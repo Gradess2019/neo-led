@@ -9,6 +9,8 @@ NeoBlendMode NeoUtils::parseBlendMode(const char* str, NeoBlendMode defaultMode)
         return NeoBlendMode::ADDITIVE;
     } else if (strEqualsIgnoreCase(str, BlendModeStrings::MULTIPLY)) {
         return NeoBlendMode::MULTIPLY;
+    } else if (strEqualsIgnoreCase(str, BlendModeStrings::REPLACE)) {
+        return NeoBlendMode::REPLACE;
     }
     
     return defaultMode;

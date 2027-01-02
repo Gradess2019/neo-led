@@ -8,7 +8,7 @@
 // A reveal draws a brightness mask: black = hidden, white = fully shown. Play it with blend
 // mode MULTIPLY on top of a steady base layer (e.g. ColorFill white): the strip shows the
 // base through the mask, and when the reveal ends (mask all white) only the base remains,
-// with no gap frame. Common JSON key: "duration" (seconds until fully revealed).
+// with no gap frame. SunriseReveal has colors of its own, see there. Common JSON key: "duration" (seconds until fully revealed).
 // Reveals are one-shot: loop and reverse are ignored.
 class RevealAnimation : public NeoAnimation {
 public:

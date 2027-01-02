@@ -14,7 +14,8 @@ enum class AnimationType {
 
 enum class NeoBlendMode {
     ADDITIVE,   // Colors are added together and clamped per channel
-    MULTIPLY    // Colors are multiplied per channel using 8-bit integer math
+    MULTIPLY,   // Colors are multiplied per channel using 8-bit integer math
+    REPLACE     // The layer covers everything below it
 };
 
 namespace JsonKeys {
@@ -85,6 +86,7 @@ namespace JsonKeys {
 namespace BlendModeStrings {
     static constexpr auto ADDITIVE = "additive";
     static constexpr auto MULTIPLY = "multiply";
+    static constexpr auto REPLACE = "replace";
 }
 
 #endif // NEOTYPES_H

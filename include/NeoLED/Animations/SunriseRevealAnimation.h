@@ -7,7 +7,8 @@
 // off -> startColor (dim amber) -> midColor (warm white) -> endColor (white).
 // The first FADE_IN_PART of the ramp fades up from off, so the start has no visible step.
 // JSON: "duration" (s, default 2.5), "startColor" / "midColor" / "endColor" as {r, g, b}.
-// Keep endColor white when used as a mask over a white base, so the end hands over seamlessly.
+// Use it with blend mode REPLACE and endColor = the base color: it shows its real colors and hands over
+// seamlessly. As a mask (MULTIPLY) it only looks right on a white base, with endColor white.
 class SunriseRevealAnimation : public RevealAnimation {
 public:
     static constexpr uint32_t DEFAULT_START_COLOR = 0x280C00;  // 40, 12, 0
