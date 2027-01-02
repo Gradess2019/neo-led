@@ -93,6 +93,8 @@ protected:
     // createAnimation method removed - now handled by pool leasing
     virtual uint8_t findFreeSlot();
     virtual void freeSlot(uint8_t slotIndex);
+    // Stops what the slot holds, also if it has ended already, and gives it back to its pool.
+    void releaseSlot(uint8_t slotIndex);
     
     // Pool management methods
     virtual uint8_t findFreePoolInstance(AnimationType type);

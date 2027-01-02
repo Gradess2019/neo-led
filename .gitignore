@@ -38,3 +38,6 @@ managed_components/
 
 # SDK config files (keep defaults, ignore generated)
 sdkconfig*
+# Test build
+tests/.build/
+tests/.deps/
